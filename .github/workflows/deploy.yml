@@ -29,6 +29,8 @@ jobs:
           cache: npm
 
       - name: Install & Build
+        env:
+          PAPERS_SYNC_STRICT: '1'
         run: |
           npm ci
           npm run build # prebuild 会自动拉取 DBLP + Semantic Scholar 论文数据

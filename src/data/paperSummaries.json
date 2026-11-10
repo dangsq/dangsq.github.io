@@ -58,5 +58,15 @@
     "en": "ClipFaceShop uses reference clipart to edit facial attributes in photos. A lightweight adaptor in StyleGAN’s latent space transfers attributes such as hair or beard across the clipart–photo gap without paired training data.",
     "zh": "ClipFaceShop 用参考剪贴画控制人脸照片的属性编辑，通过 StyleGAN 潜空间中的轻量适配器迁移发型、胡须等特征，无需成对训练数据即可跨越剪贴画与照片的域差异。",
     "source": "https://openaccess.thecvf.com/content/ICCV2023/papers/Zhao_Bring_Clipart_to_Life_ICCV_2023_paper.pdf"
+  },
+  "amplifywhatyougazeattargetsaliencyboostingintexttoimagegeneration": {
+    "en": "Uses learned markers in text prompts to make a chosen object attract more visual attention. Training accounts for relative saliency across objects, while preserving the prompt meaning and generated image quality.",
+    "zh": "在文本提示中加入可学习标记，让指定物体在生成图像中更吸引视觉注意。训练利用物体之间的相对显著性，在提升目标显著性的同时保持语义一致与图像质量。",
+    "source": "https://arxiv.org/abs/2609.30733"
+  },
+  "designingwithcinematiclanguageanintentdrivenapproachtohumanaivideoclipcocreation": {
+    "en": "CineAssist connects narrative intentions with cinematic controls through a design space, an interactive editor, and a multi-agent workflow. A preference learner adapts recommendations as creators refine their video clips.",
+    "zh": "CineAssist 通过电影语言设计空间、交互编辑器与多智能体工作流，将叙事意图转化为可执行的镜头控制；偏好学习模块随创作者的调整提供个性化建议。",
+    "source": "https://arxiv.org/abs/2611.07377"
   }
 }

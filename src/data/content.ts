@@ -90,6 +90,10 @@ export const publications: Publication[] = papersJson.papers.map((p) => {
 export const papersMeta = {
   fetchedAt: papersJson.fetchedAt,
   sources: papersJson.sources as string[],
+  syncStatus: papersJson.syncStatus,
+  lastAttemptAt: papersJson.lastAttemptAt,
+  reviewedAt: papersJson.reviewedAt,
+  sourceStatus: papersJson.sourceStatus,
 }
 
 export const projects: Project[] = [

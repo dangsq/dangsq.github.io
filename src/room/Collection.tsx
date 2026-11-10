@@ -1,5 +1,6 @@
-import { useId, useState } from 'react'
-import { projects, type ProjectCategory } from '../data/content'
+import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { projects } from '../data/content'
 import './Collection.css'
 
 /** Editorial illustrations, not screenshots of the projects. */
@@ -62,59 +63,132 @@ function Cover({ index }: { index: number }) {
   )
 }
 
+const tileLabels = [
+  { title: 'N+1 位艺术家', category: 'AI ART', subtitle: 'Human + machine' },
+  { title: '怪诞花园', category: 'PLAYABLE WORLDS', subtitle: 'Fantastical Garden' },
+  { title: '记忆的形状', category: 'INTERACTION DESIGN', subtitle: 'LLM Memory & Task Planning' },
+  { title: '文字洪流', category: 'INTERACTIVE ART', subtitle: 'Torrent of Words' },
+  { title: 'radical run run run', category: 'GAME DESIGN', subtitle: '把汉字变成一场游戏' },
+  { title: '机器如何想象', category: 'DATA VISUALIZATION', subtitle: 'How Stable Diffusion Imagines Images' },
+  { title: 'Picme', category: 'PERSONALIZATION', subtitle: 'A portrait, many possibilities' },
+]
+
 function ProjectImages({ images, title }: { images: string[]; title: string }) {
   const [current, setCurrent] = useState(0)
   const src = `./images/collection/${images[current]}`
   return <div className="collection-gallery">
-    <a className="collection-image-link" href={src} target="_blank" rel="noreferrer" aria-label={`查看原图 / Full image: ${title} ${current + 1}`}>
-      <img src={src} alt={`${title} · 作品展示 ${current + 1} / ${images.length}`} loading="lazy" decoding="async" />
+    <a className="collection-image-link" href={src} target="_blank" rel="noreferrer" aria-label={`查看原图：${title}，第 ${current + 1} 张`}>
+      <img src={src} alt={`${title} · 作品展示 ${current + 1}`} decoding="async" />
       <span>查看原图 ↗</span>
     </a>
-    {images.length > 1 && <div className="collection-gallery-nav" role="group" aria-label={`${title} 图片切换 / Image navigation`}>
-      <button type="button" onClick={() => setCurrent((current + images.length - 1) % images.length)} aria-label={`${title} 上一张 / Previous image`}>←</button>
-      <span aria-live="polite">{String(current + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}</span>
-      <button type="button" onClick={() => setCurrent((current + 1) % images.length)} aria-label={`${title} 下一张 / Next image`}>→</button>
+    {images.length > 1 && <div className="collection-gallery-nav" role="group" aria-label="项目图片">
+      <button type="button" onClick={() => setCurrent((current + images.length - 1) % images.length)} aria-label="上一张图片">←</button>
+      <span aria-live="polite">{String(current + 1).padStart(2, '0')} <i>/ {String(images.length).padStart(2, '0')}</i></span>
+      <button type="button" onClick={() => setCurrent((current + 1) % images.length)} aria-label="下一张图片">→</button>
+    </div>}
+    {images.length > 1 && <div className="collection-thumbnails">
+      {images.map((file, i) => <button key={file} type="button" aria-label={`查看第 ${i + 1} 张图片`} aria-pressed={i === current} onClick={() => setCurrent(i)}>
+        <img src={`./images/collection/${file}`} alt="" loading="lazy" />
+      </button>)}
     </div>}
   </div>
 }
 
 export function Collection({ onClose }: { onClose: () => void }) {
-  const [category, setCategory] = useState<ProjectCategory | 'all'>('all')
-  const filters = [{ id: 'all', label: '全部 All' }, { id: 'art', label: '艺术 Art' }, { id: 'design', label: '设计 Design' }, { id: 'technology', label: '技术 Technology' }] as const
-  const visible = projects.map((p, i) => ({ p, i })).filter(({ p }) => category === 'all' || p.categories.includes(category))
-  return <div className="poster-modal" onClick={onClose}>
-    <section className="poster-card info-card collection-card" role="dialog" aria-modal="true" aria-labelledby="collection-heading" onClick={e => e.stopPropagation()}>
-      <button className="info-close" onClick={onClose} aria-label="关闭作品集 Close collection">✕</button>
-      <header className="collection-heading">
-        <div><span className="collection-kicker">SHENGQI DANG / SELECTED WORKS</span><h2 id="collection-heading">Collection<span>作品集</span></h2></div>
-        <span className="collection-count">01—{String(projects.length).padStart(2, '0')}<small>Art, interaction & experiments</small></span>
-      </header>
-      <nav className="collection-filters" aria-label="作品分类 / Collection categories">
-        {filters.map(f => <button key={f.id} type="button" aria-pressed={category === f.id} onClick={() => setCategory(f.id)}>{f.label}<span>{f.id === 'all' ? projects.length : projects.filter(p => p.categories.includes(f.id as ProjectCategory)).length}</span></button>)}
-        <span className="collection-filter-count" aria-live="polite">{visible.length} 件作品 / works</span>
-      </nav>
-      <div className="collection-scroll" key={category}>
-        <div className="collection-grid">
-          {visible.map(({ p, i }) => <article className={`collection-work work-${i}`} key={p.title}>
-            <figure className="collection-figure">
-              {p.images?.length ? <ProjectImages images={p.images} title={p.title} /> : <Cover index={i} />}
-              <figcaption><span>{p.images?.length ? '作品图像 · Project images' : '视觉封面 · Cover study'}</span></figcaption>
-            </figure>
-            <div className="collection-copy">
-              <div className="collection-work-index"><span>{String(i + 1).padStart(2, '0')}</span>{p.tags.split(' · ')[0]}</div>
-              <div className="collection-title"><h3>{p.title}</h3>{p.link && <a href={p.link} target="_blank" rel="noreferrer" aria-label={`查看 ${p.title} / View work`}>↗</a>}</div>
-              {p.titleEn && <p className="collection-en">{p.titleEn}</p>}
-              {p.award && <div className="collection-award">
-                <span className="collection-award-mark" aria-hidden="true">✳</span>
-                <div><span className="collection-award-event">{p.award.event} · 获奖 / Award</span><strong>{p.award.name}</strong></div>
-              </div>}
-              <p className="collection-description">{p.desc}</p>
-              <div className="collection-meta"><span>{p.tags}</span>{p.team && <span><b>完成人 / Credits</b>{p.team}</span>}</div>
-            </div>
-          </article>)}
-        </div>
-        <footer className="collection-footer"><span>继续生长 / An ongoing collection</span><span>Shengqi Dang ↗</span></footer>
+  const [selected, setSelected] = useState<number | null>(null)
+  const dialogRef = useRef<HTMLElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const backRef = useRef<HTMLButtonElement>(null)
+  const detailRef = useRef<HTMLDivElement>(null)
+  const cardsRef = useRef<(HTMLButtonElement | null)[]>([])
+  const lastSelected = useRef<number | null>(null)
+  const project = selected === null ? null : projects[selected]
+
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
+    const root = document.getElementById('root')
+    const wasInert = root?.inert ?? false
+    if (root) root.inert = true
+    closeRef.current?.focus({ preventScroll: true })
+    return () => {
+      if (root) root.inert = wasInert
+      opener?.focus({ preventScroll: true })
+    }
+  }, [])
+
+  useEffect(() => {
+    if (selected !== null) {
+      lastSelected.current = selected
+      if (detailRef.current) detailRef.current.scrollTop = 0
+      backRef.current?.focus({ preventScroll: true })
+    } else if (lastSelected.current !== null) {
+      cardsRef.current[lastSelected.current]?.focus({ preventScroll: true })
+    }
+  }, [selected])
+
+  return createPortal(<section className="collection-shell" ref={dialogRef} role="dialog" aria-modal="true" aria-label={project ? `${project.title} · 项目详情` : '作品集 / Selected works'}
+    onKeyDown={e => {
+      // Keep the room's shortcuts from closing a project detail or hiding its UI.
+      e.stopPropagation()
+      if (e.key === 'Escape') { e.preventDefault(); selected === null ? onClose() : setSelected(null) }
+      if (e.key === 'Tab') {
+        const controls = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button, a[href]') ?? []).filter(el => el.getClientRects().length > 0)
+        const first = controls[0], last = controls[controls.length - 1]
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus() }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus() }
+      }
+    }}>
+    <button className="collection-close" ref={closeRef} onClick={onClose} aria-label="关闭作品集，返回房间"><span>返回房间</span><span aria-hidden="true">×</span></button>
+    <div className="collection-wall" hidden={selected !== null}>
+      <div className="collection-grid">
+        {projects.map((p, i) => <article className={`collection-work work-${i}`} key={p.title}
+          onPointerMove={e => {
+            if (e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+            const rect = e.currentTarget.getBoundingClientRect()
+            e.currentTarget.style.setProperty('--pointer-x', `${((e.clientX - rect.left) / rect.width - .5) * 10}px`)
+            e.currentTarget.style.setProperty('--pointer-y', `${((e.clientY - rect.top) / rect.height - .5) * 10}px`)
+          }}
+          onPointerLeave={e => {
+            e.currentTarget.style.setProperty('--pointer-x', '0px')
+            e.currentTarget.style.setProperty('--pointer-y', '0px')
+          }}>
+          <figure className="collection-figure">
+            {p.images?.length ? <img className="collection-cover-image" src={`./images/collection/${p.images[0]}`} alt="" decoding="async" /> : <Cover index={i} />}
+          </figure>
+          <span className="collection-tile-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div className="collection-copy">
+            <span className="collection-category">{tileLabels[i]?.category ?? p.categories.join(' / ')}</span>
+            <h3>{tileLabels[i]?.title ?? p.title}</h3>
+            <p>{tileLabels[i]?.subtitle ?? p.titleEn}</p>
+          </div>
+          <span className="collection-tile-arrow" aria-hidden="true">↗</span>
+          <button className="collection-open" ref={el => { cardsRef.current[i] = el }} onClick={() => setSelected(i)} aria-label={`查看 ${p.title} 详情`} />
+        </article>)}
       </div>
-    </section>
-  </div>
+    </div>
+    {project && selected !== null && <div className="collection-detail" ref={detailRef}>
+      <header className="collection-detail-header">
+        <button className="collection-back" ref={backRef} onClick={() => setSelected(null)}>← <span>全部作品</span></button>
+        <span className="collection-detail-position">{String(selected + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+      </header>
+      <div className="collection-detail-layout" key={selected}>
+        <div className="collection-detail-media">{project.images?.length ? <ProjectImages images={project.images} title={project.title} /> : <><Cover index={selected} /><p className="collection-cover-note">视觉封面 / Cover study</p></>}</div>
+        <div className="collection-detail-copy">
+          <span className="collection-detail-tags">{project.tags}</span>
+          <h2>{project.title}</h2>
+          {project.titleEn && <p className="collection-detail-en">{project.titleEn}</p>}
+          <p className="collection-detail-desc">{project.desc}</p>
+          <dl className="collection-facts">
+            {project.award && <div><dt>RECOGNITION / 获奖</dt><dd>{project.award.name}<small>{project.award.event}</small></dd></div>}
+            {project.team && <div><dt>COLLABORATORS / 团队</dt><dd>{project.team}</dd></div>}
+          </dl>
+          {project.link && <a className="collection-detail-link" href={project.link} target="_blank" rel="noreferrer">访问项目 <span>↗</span></a>}
+        </div>
+      </div>
+      <footer className="collection-detail-footer">
+        <span>继续探索 / More to explore</span>
+        <button onClick={() => setSelected((selected + 1) % projects.length)}>{tileLabels[(selected + 1) % projects.length]?.title ?? projects[(selected + 1) % projects.length].title} <span>→</span></button>
+      </footer>
+    </div>}
+  </section>, document.body)
 }

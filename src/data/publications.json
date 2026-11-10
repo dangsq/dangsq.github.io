@@ -1,10 +1,46 @@
 {
-  "fetchedAt": "2026-09-01T16:14:21.041Z",
+  "fetchedAt": "2026-11-09T18:29:02.285Z",
+  "lastAttemptAt": "2026-11-09T18:29:02.285Z",
+  "lastFullSyncAt": "2026-09-01T16:14:21.041Z",
   "sources": [
-    "DBLP",
     "Semantic Scholar"
   ],
+  "syncStatus": "partial",
+  "sourceStatus": {
+    "DBLP": {
+      "status": "error",
+      "lastSuccessAt": "2026-09-01T16:14:21.041Z",
+      "error": "DBLP HTTP 202: expected JSON, received text/html; charset=utf-8 (possible bot challenge)"
+    },
+    "Semantic Scholar": {
+      "status": "ok",
+      "lastSuccessAt": "2026-11-09T18:29:02.285Z"
+    }
+  },
+  "reviewedAt": "2026-11-10",
+  "reviewSources": [
+    "https://arxiv.org/abs/2608.25773",
+    "https://arxiv.org/abs/2609.30733",
+    "https://arxiv.org/abs/2611.07377",
+    "https://yifanqian.com/publication/wang-funding-2025/"
+  ],
   "papers": [
+    {
+      "title": "Amplify What You Gaze At: Target Saliency Boosting in Text-to-Image Generation",
+      "authors": [
+        "Shengqi Dang",
+        "Zhengxi Yu",
+        "Feilin Han",
+        "Xingyu Lan",
+        "Nan Cao"
+      ],
+      "venue": "arXiv.org",
+      "year": 2026,
+      "stamp": "arXiv 2026",
+      "url": "https://arxiv.org/abs/2609.30733",
+      "abstract": "Text-to-image generation has advanced in controlling what, where, and how objects appear, yet how visual attention is distributed among objects remains largely unexplored. In this paper, we introduce Target Saliency Boosting, a new task aimed at boosting the visual saliency of a specific object during text-to-image generation without requiring any visual priors. Our key insight is that visual saliency is inherently relative: boosting the saliency of a target object also depends on the global saliency distribution across all objects in the scene. Based on this insight, we propose GazeME, a lightweight framework that uses saliency-marked prompts, inserting learnable marker tokens around object descriptions to indicate which objects to visually emphasize or suppress. To learn these markers, we construct a saliency-semantics dataset that associates objects in image--prompt pairs with object-level saliency scores, and propose Saliency Prior Marker Activation (SPMA), a saliency-aware stochastic marker activation strategy that exploits relative saliency relationships for robust training. During inference, GazeME automatically inserts appropriate markers into the prompt, thereby directly enhancing the visual saliency of the target object. Extensive experiments demonstrate that GazeME effectively boosts target saliency while preserving both semantic alignment and image quality.",
+      "citationCount": 0
+    },
     {
       "title": "ChartBlender: An Interactive System for Authoring and Synchronizing Visualization Charts in Video",
       "authors": [
@@ -14,12 +50,12 @@
         "Ruoyan Chen",
         "Chuer Chen",
         "Shengqi Dang",
-        "Nan Cao 0001"
+        "Nan Cao"
       ],
       "venue": "IEEE Trans. Vis. Comput. Graph.",
       "year": 2026,
       "stamp": "TVCG 2026",
-      "abstract": "Embedded data visualizations have emerged as a powerful narrative medium for conveying complex information within video footage. However, creating such content remains labor-intensive, as existing workflows rely on…",
+      "abstract": "Embedded data visualizations have emerged as a powerful narrative medium for conveying complex information within video footage. However, creating such content remains labor-intensive, as existing workflows rely on manual frame-by-frame adjustments to ensure spatial and temporal consistency. To address these challenges, we present ChartBlender, an interactive authoring system designed to streamline the creation, embedding, and automatic synchronization of data visualizations within video scenes. We develop a tracking pipeline that supports both object and camera tracking, ensuring robust alignment of visualizations with dynamic video content. To maintain visual clarity and aesthetic coherence, we also explore the design space of video-suited visualizations and develop a library of customizable templates optimized for video embedding. We evaluated ChartBlender through two controlled experiments and expert interviews with five domain experts. Results show that our system enables accurate synchronization and accelerates the production of data-driven videos.",
       "citationCount": 0,
       "url": "https://doi.org/10.1109/TVCG.2026.3689056"
     },
@@ -30,13 +66,13 @@
         "Jiaying Lei",
         "Yi He",
         "Ziqing Qian",
-        "Nan Cao 0001"
+        "Nan Cao"
       ],
       "venue": "CoRR",
       "year": 2026,
       "stamp": "arXiv 2026",
-      "abstract": "Beyond conveying semantic information, images also possess cognitive properties that elicit specific psychological responses from viewers, such as memory encoding or emotional reactions. Although modern text-to-image…",
-      "citationCount": 0,
+      "abstract": "Beyond conveying semantic information, images also possess cognitive properties that elicit specific psychological responses from viewers, such as memory encoding or emotional reactions. Although modern text-to-image (T2I) models generate semantically coherent content effectively, they struggle to control cognitive properties (e.g., valence, memorability) and often fail to align with the user's psychological intent. To bridge the gap, we introduce CogBlender, an algorithm that enables continuous and multi-dimensional intervention on cognitive properties through a novel two-stage approach. First, we construct discrete cognition-aware rewritten prompts-variants of the input prompt that represent distinct extreme cognitive states. Second, we translate these discrete prompts into continuous control signals by interpolating within the velocity-field domain of flow-matching models. By dynamically blending the velocity fields predicted from these prompts according to the target cognitive scores, CogBlender smoothly steers the generative trajectory to realize the desired cognitive properties in the final image. Extensive experiments across four cognitive properties (i.e., valence, arousal, dominance, and memorability) demonstrate that CogBlender achieves effective cognitive intervention.",
+      "citationCount": 1,
       "url": "https://doi.org/10.48550/arXiv.2603.09286"
     },
     {
@@ -47,13 +83,13 @@
         "Jiaxin Li",
         "Chao Yuan",
         "Wei Ye",
-        "Nan Cao 0001"
+        "Nan Cao"
       ],
       "venue": "AAAI",
       "year": 2026,
       "stamp": "AAAI 2026",
-      "abstract": "The rise of 3D generative models has enabled automatic 3D geometry and texture synthesis from multimodal inputs (e.g., text or images). However, these methods often ignore physical constraints and manufacturability…",
-      "citationCount": 1,
+      "abstract": "The rise of 3D generative models has enabled automatic 3D geometry and texture synthesis from multimodal inputs (e.g., text or images). However, these methods often ignore physical constraints and manufacturability considerations. In this work, we address the challenge of producing 3D designs that are both lightweight and self-supporting. We present DensiCrafter, a framework for generating lightweight, self-supporting 3D hollow structures by optimizing the density field. Starting from coarse voxel grids produced by Trellis, we interpret these as continuous density fields to optimize and introduce three differentiable, physically constrained, and simulation-free loss terms. Additionally, a mass regularization penalizes unnecessary material, while a restricted optimization domain preserves the outer surface. Our method seamlessly integrates with pretrained Trellis-based models (e.g., Trellis, DSO) without any architectural changes. In extensive evaluations, we achieve up to 43% reduction in material mass on the text-to-3D task. Compared to state-of-the-art baselines, our method could improve the stability and maintain high geometric fidelity. Real-world 3D-printing experiments confirm that our hollow designs can be reliably fabricated and could be self-supporting.",
+      "citationCount": 3,
       "url": "https://doi.org/10.1609/aaai.v40i1.36979"
     },
     {
@@ -62,30 +98,47 @@
         "Ziqing Qian",
         "Jiaying Lei",
         "Shengqi Dang",
-        "Nan Cao 0001"
+        "Nan Cao"
       ],
       "venue": "AAAI",
       "year": 2026,
       "stamp": "AAAI 2026",
-      "abstract": "Social media has fundamentally transformed how people access information and form social connections, with content expression playing a critical role in driving information diffusion. While prior research has focused…",
+      "abstract": "Social media has fundamentally transformed how people access information and form social connections, with content expression playing a critical role in driving information diffusion. While prior research has focused largely on network structures and tipping point identification, it provides limited tools for automatically generating content tailored for virality within a specific audience. To fill this gap, we propose the novel task of Diffusion-Oriented Content Generation (DOCG) and introduce an information enhancement algorithm for generating content optimized for diffusion. Our method includes an influence indicator that enables content-level diffusion assessment without requiring access to network topology, and an information editor that employs reinforcement learning to explore interpretable editing strategies. The editor leverages generative models to produce semantically faithful, audience-aware textual or visual content. Experiments on real-world social media datasets and user study demonstrate that our approach significantly improves diffusion effectiveness while preserving the core semantics of the original content.",
       "citationCount": 0,
       "url": "https://doi.org/10.1609/aaai.v40i2.37063"
+    },
+    {
+      "title": "Designing with Cinematic Language: An Intent-Driven Approach to Human-AI Video Clip Co-Creation",
+      "authors": [
+        "Yi He",
+        "Zhengxi Yu",
+        "Feilin Han",
+        "Chuer Chen",
+        "Shengqi Dang",
+        "Nan Cao"
+      ],
+      "venue": "",
+      "year": 2026,
+      "stamp": "arXiv 2026",
+      "url": "https://arxiv.org/abs/2611.07377",
+      "abstract": "Generative video models have made video creation more accessible, yet creators still struggle to translate high-level narrative intentions into coherent cinematic expressions. Existing systems primarily rely on prompt refinement or expose isolated camera controls, leaving a gap between what to express and how to film it. We present CineAssist, a human-AI co-creation system that treats cinematic language as an interactive design medium connecting creative intentions with executable video controls. We construct a Cinematic Language Design Space and an annotated dataset from 107 filmmaking sources and 1,436 film clips, linking communicative intentions to cinematic parameter values. CineAssist combines a multi-agent workflow for intent alignment and strategy recommendation with an interactive cinematic editor and a context-sensitive preference learner for user-controlled personalization. We evaluate the system through three studies examining end-to-end usability, cinematic quality, and preference evolution. Results show that CineAssist facilitates efficient, controllable, and personalized intent-driven cinematic video creation.",
+      "citationCount": 0
     },
     {
       "title": "Drift-Aware Multimodal User Representation Learning via Multi-Scale Temporal Modeling and Sparse Mixture-of-Experts",
       "authors": [
         "Ziqing Qian",
-        "Hao-Hang Chen",
+        "Haohang Chen",
         "Shengqi Dang",
-        "Yueyang Xiong",
-        "Can-Yu Shen",
+        "Yuhan Xiong",
+        "Canyu Shen",
         "Jiaying Lei",
         "Nan Cao"
       ],
       "venue": "",
       "year": 2026,
       "stamp": "arXiv 2026",
-      "abstract": "Understanding user preferences from noisy and temporally evolving social media behaviors is fundamentally challenging due to interest drift, where user preferences shift across time and exhibit both multi-scale temporal…",
+      "abstract": "Understanding user preferences from noisy and temporally evolving social media behaviors is fundamentally challenging due to interest drift, where user preferences shift across time and exhibit both multi-scale temporal patterns and diverse co-existing interests. To address this, we propose DUMoE, a unified framework for drift-aware multimodal user representation learning. Our model consists of (i) a temporal dynamics-aware backbone that captures and integrates static profiles, short-term behavioral signals, and long-term dependencies into a coherent representation, and (ii) a sparse mixture-of-experts (MoE) interest adapter that disentangles multiple latent interests via expert specialization and adaptive routing. Each expert models a distinct interest subspace, while a gating network dynamically selects and aggregates a sparse subset of relevant experts for each user. To enable stable and effective optimization, we further introduce a three-stage training strategy that decouples backbone learning, expert specialization, and gating optimization. Extensive experiments on real-world social media datasets show that DUMoE consistently outperforms state-of-the-art methods on both user interest prediction and interaction prediction tasks.",
       "citationCount": 0,
       "url": "https://arxiv.org/abs/2608.25773"
     },
@@ -95,13 +148,13 @@
         "Chao Yuan",
         "Shengqi Dang",
         "Xuejiao Ma",
-        "Nan Cao 0001"
+        "Nan Cao"
       ],
       "venue": "ACM Trans. Graph.",
       "year": 2026,
       "stamp": "TOG 2026",
-      "abstract": "Freeform thin-shell surfaces are critical in various fields, but their fabrication is complex and costly. Traditional methods are wasteful and require custom molds, while 3D printing needs extensive support structures…",
-      "citationCount": 1,
+      "abstract": "Freeform thin-shell surfaces are critical in various fields, but their fabrication is complex and costly. Traditional methods are wasteful and require custom molds, while 3D printing needs extensive support structures and post-processing. Thermal shrinkage actuated 4D printing is an effective method for fabricating 3D shell. However, existing research faces issues related to precise deformation and limited robustness. Addressing these issues is challenging due to three key factors: (1) Difficulty in finding a universal method to control deformation across different materials; (2) Variability in deformation influenced by factors such as printing speed, layer thickness, and heating temperature; (3) Environmental factors affecting the deformation process. To overcome these challenges, we introduce FreeShell, a robust 4D printing technique that uses thermal shrinkage to create precise 3D shells. This method prints triangular tiles connected by shrinkable connectors using a single material. Upon heating, the connectors shrink, moving the tiles to form the desired 3D shape, simplifying fabrication and reducing material and environment dependency. An optimized mesh layout algorithm computes suitable printing structures that satisfy the defined structural objectives. FreeShell demonstrates its effectiveness through various examples and experiments, showcasing precision, robustness, and strength, representing advancement in fabricating complex freeform surfaces.",
+      "citationCount": 2,
       "url": "https://doi.org/10.1145/3778349"
     },
     {
@@ -116,7 +169,7 @@
       "venue": "",
       "year": 2026,
       "stamp": "arXiv 2026",
-      "abstract": "The rapid growth of multimodal user-generated content on social media has made information diffusion a critical factor for advertisers and brand marketers. However, manually tailoring content to resonate with specific…",
+      "abstract": "The rapid growth of multimodal user-generated content on social media has made information diffusion a critical factor for advertisers and brand marketers. However, manually tailoring content to resonate with specific audiences is labor-intensive and heuristic-driven. While recent generative models offer promising capabilities for automatic content generation, existing approaches for diffusion-oriented content generation still struggle to effectively translate numeric diffusion influence signals into actionable guidance that captures latent audience susceptibility and accounts for heterogeneous audience interests. To address these challenges, we propose DOCG-AS, a three-stage framework for diffusion-oriented content generation. It first performs implicit feature optimization on the realistic content manifold to discover an optimal propagation feature vector. Then, it explicitly decodes this vector using a learnable decoder into interpretable audience-susceptible features described in natural language, providing guidance for content generation. Finally, it leverages multiple sets of audience-susceptible features obtained from different optimization initializations to rewrite the user's input into the final multimodal content. Experiments demonstrate that DOCG-AS consistently outperforms state-of-the-art baselines in terms of predicted diffusion influence.",
       "citationCount": 0,
       "url": "https://arxiv.org/abs/2608.19809"
     },
@@ -128,32 +181,32 @@
         "Long Ling",
         "Ziqing Qian",
         "Nanxuan Zhao",
-        "Nan Cao 0001"
+        "Nan Cao"
       ],
       "venue": "ICCV",
       "year": 2025,
       "stamp": "ICCV 2025",
-      "abstract": "Recent research shows that emotions can enhance users' cognition and influence information communication. While research on visual emotion analysis is extensive, limited work has been done on helping users generate…",
-      "citationCount": 26,
+      "abstract": "Recent research shows that emotions can enhance users' cognition and influence information communication. While research on visual emotion analysis is extensive, limited work has been done on helping users generate emotionally rich image content. Existing work on emotional image generation relies on discrete emotion categories, making it challenging to capture complex and subtle emotional nuances accurately. Additionally, these methods struggle to control the specific content of generated images based on text prompts. In this paper, we introduce the task of continuous emotional image content generation (C-EICG) and present EmotiCrafter, a general emotional image generation model that generates images based on free text prompts and Valence-Arousal ($V-A$) values. It leverages a novel emotion-embedding mapping network to fuse $V-A$ values into textual features, enabling the capture of emotions in alignment with intended input prompts. A novel loss function is also proposed to enhance emotion expression. The experimental results show that our method effectively generates images representing specific emotions with the desired content and outperforms existing techniques.",
+      "citationCount": 33,
       "url": "https://doi.org/10.1109/ICCV51701.2025.01412"
     },
     {
       "title": "Funding the Frontier: Visualizing the Broad Impact of Science and Science Funding",
       "authors": [
-        "Yifang Wang 0001",
+        "Yifang Wang",
         "Yifan Qian",
         "Xiaoyu Qi",
         "Yian Yin",
         "Shengqi Dang",
         "Ziqing Qian",
-        "Benjamin F. Jones 0001",
-        "Nan Cao 0001",
+        "Benjamin F. Jones",
+        "Nan Cao",
         "Dashun Wang"
       ],
-      "venue": "CoRR",
+      "venue": "Nature Human Behaviour (accepted in principle)",
       "year": 2025,
-      "stamp": "arXiv 2025",
-      "abstract": "Understanding the broad impact of science and science funding is critical to ensuring that science investments and policies align with societal needs. Existing research links science funding to the output of scientific…",
+      "stamp": "NHB · Accepted in principle",
+      "abstract": "Understanding the broad impact of science and science funding is critical to ensuring that science investments and policies align with societal needs. Existing research links science funding to the output of scientific publications but largely leaves out the downstream uses of science and the myriad ways in which investing in science may impact human society. As funders seek to allocate scarce funding resources across a complex research landscape, there is an urgent need for informative and transparent tools that allow for comprehensive assessments and visualization of the impact of funding. Here we present Funding the Frontier (FtF), a visual analysis system for researchers, funders, policymakers, university leaders, and the broad public to analyze multidimensional impacts of funding and make informed decisions regarding research investments and opportunities. The system is built on a massive data collection that connects 7M research grants to 140M scientific publications, 160M patents, 10.9M policy documents, 800K clinical trials, and 5.8M newsfeeds, with 1.8B citation linkages among these entities, systematically linking science funding to its downstream impacts. As such, Funding the Frontier is distinguished by its multifaceted impact analysis framework. The system incorporates diverse impact metrics and predictive models that forecast future investment opportunities into an array of coordinated views, allowing for easy exploration of funding and its outcomes. We evaluate the effectiveness and usability of the system using case studies and expert interviews. Feedback suggests that our system not only fulfills the primary analysis needs of its target users, but the rich datasets of the complex science ecosystem and the proposed analysis framework also open new avenues for both visualization and the science of science research.",
       "citationCount": 2,
       "url": "https://doi.org/10.48550/arXiv.2509.16323"
     },
@@ -164,30 +217,30 @@
         "Shengqi Dang",
         "Yuqi Liu",
         "Nanxuan Zhao",
-        "Yang Shi 0007",
-        "Nan Cao 0001"
+        "Yang Shi",
+        "Nan Cao"
       ],
       "venue": "ACM Trans. Interact. Intell. Syst.",
       "year": 2025,
       "stamp": "TiiS 2025",
-      "abstract": "Music videos, as a prevalent form of multimedia entertainment, deliver engaging audio-visual experiences to audiences and have gained immense popularity among singers and fans. Creators can express their interpretations…",
+      "abstract": "Music videos, as a prevalent form of multimedia entertainment, deliver engaging audio-visual experiences to audiences and have gained immense popularity among singers and fans. Creators can express their interpretations of music naturally through visual elements. However, the creation process of music video demands proficiency in script design, video shooting, and music-video synchronization, posing significant challenges for non-professionals. Previous work has designed automated music video generation frameworks. However, they suffer from complexity in input and poor output quality. In response, we present MV-Crafter, a system capable of producing high-quality music videos with synchronized music-video rhythm and style. Our approach involves three technical modules that simulate the human creation process: the script generation module, video generation module, and music-video synchronization module. MV-Crafter leverages a large language model to generate scripts considering the musical semantics. To address the challenge of synchronizing short video clips with music of varying lengths, we propose a dynamic beat-matching algorithm and visual envelope-induced warping method to ensure precise, monotonic music-video synchronization. Besides, we design a user-friendly interface to simplify the creation process with intuitive editing features. Extensive experiments have demonstrated that MV-Crafter provides an effective solution for improving the quality of generated music videos.",
       "citationCount": 3,
       "url": "https://doi.org/10.1145/3748515"
     },
     {
       "title": "Personalizing Products with Stylized Head Portraits for Self-Expression",
       "authors": [
-        "Yang Shi 0007",
+        "Yang Shi",
         "Yechun Peng",
         "Shengqi Dang",
         "Nanxuan Zhao",
-        "Nan Cao 0001"
+        "Nan Cao"
       ],
       "venue": "CHI",
       "year": 2024,
       "stamp": "CHI 2024",
-      "abstract": "Personalizing products aesthetically or functionally can help users increase personal relevance and support self-expression. However, using non-abstract personal data such as head portraits for product personalization…",
-      "citationCount": 6,
+      "abstract": "Personalizing products aesthetically or functionally can help users increase personal relevance and support self-expression. However, using non-abstract personal data such as head portraits for product personalization has been understudied. While recent advances in Artificial Intelligence have enabled generating stylized head portraits, these images also raise concerns about lack of control, artificiality, and ethics, which potentially limit their broader use. In this work, we present PicMe, a design support tool that converts user face photos into stylized head portraits as vector graphics that can be used to personalize products. To enable style transfer, PicMe leverages a deep-learning-based algorithm trained on an extended open-source illustration dataset of characters in a cartoonish and minimalistic style. We evaluated PicMe through two experiments and a user study. The results of our evaluation showed that PicMe can help create personalized head portraits that support self-expression.",
+      "citationCount": 7,
       "url": "https://doi.org/10.1145/3613904.3642391"
     },
     {
@@ -196,13 +249,13 @@
         "Nanxuan Zhao",
         "Shengqi Dang",
         "Hexun Lin",
-        "Yang Shi 0007",
-        "Nan Cao 0001"
+        "Yang Shi",
+        "Nan Cao"
       ],
       "venue": "ICCV",
       "year": 2023,
       "stamp": "ICCV 2023",
-      "abstract": "The development of face editing has been boosted since the birth of StyleGAN. While previous works have explored different interactive methods, such as sketching and exemplar photos, they have been limited in terms of…",
+      "abstract": "The development of face editing has been boosted since the birth of StyleGAN. While previous works have explored different interactive methods, such as sketching and exemplar photos, they have been limited in terms of expressiveness and generality. In this paper, we propose a new interaction method by guiding the editing with abstract clipart, composed of a set of simple semantic parts, allowing users to control across face photos with simple clicks. However, this is a challenging task given the large domain gap between colorful face photos and abstract clipart with limited data. To solve this problem, we introduce a frame-work called ClipFaceShop 1 built on top of StyleGAN. The key idea is to take advantage of $\\mathcal{W} +$ latent code encoded rich and disentangled visual features, and create a new lightweight selective feature adaptor to predict a modifiable path toward the target output photo. Since no pairwise labeled data exists for training, we design a set of losses to provide supervision signals for learning the modifiable path. Experimental results show that ClipFaceShop generates realistic and faithful face photos, sharing the same facial attributes as the reference clipart. We demonstrate that ClipFaceShop supports clipart in diverse styles, even in form of a free-hand sketch.",
       "citationCount": 2,
       "url": "https://doi.org/10.1109/ICCV51070.2023.02133"
     }
