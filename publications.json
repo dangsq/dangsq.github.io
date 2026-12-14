@@ -1,6 +1,6 @@
 {
-  "fetchedAt": "2026-12-14T11:11:53.249Z",
-  "lastAttemptAt": "2026-12-14T11:11:53.249Z",
+  "fetchedAt": "2026-12-14T18:54:09.832Z",
+  "lastAttemptAt": "2026-12-14T18:54:09.832Z",
   "lastFullSyncAt": "2026-09-01T16:14:21.041Z",
   "sources": [
     "Semantic Scholar"
@@ -14,7 +14,7 @@
     },
     "Semantic Scholar": {
       "status": "ok",
-      "lastSuccessAt": "2026-12-14T11:11:53.249Z"
+      "lastSuccessAt": "2026-12-14T18:54:09.832Z"
     }
   },
   "reviewedAt": "2026-12-13",
