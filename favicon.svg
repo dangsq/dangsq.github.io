@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" fill="#164bd6">
-  <path d="M30 3C31 21 34 27 49 30 34 33 31 39 30 57 29 39 26 33 11 30 26 27 29 21 30 3"/>
-  <ellipse cx="30" cy="30" rx="30" ry="10" transform="rotate(-32 30 30)" stroke="#164bd6" stroke-width="2" fill="none"/>
-  <circle cx="49" cy="10" r="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#184ED3">
+  <title>Shengqi Dang</title>
+  <path d="M43 7C28 1 10 11 9 24C8 35 22 36 32 40C45 45 26 57 12 43L2 51C17 67 48 60 51 43C54 29 31 28 24 23C18 18 29 12 39 16Z"/>
+  <path fill="#88AAFF" d="M9 24C10 11 28 1 43 7C24 7 12 21 24 34C15 32 8 29 9 24Z"/>
+  <path fill="#10369C" d="M51 43C48 60 17 67 2 51C22 63 50 49 38 30C46 32 53 35 51 43Z"/>
+  <path d="M51 1C52 11 54 15 64 17C54 19 52 23 50 33C49 23 47 19 37 17C47 15 49 11 51 1Z" stroke="#F7FBFF" stroke-width="4" paint-order="stroke"/>
 </svg>
