@@ -2,15 +2,33 @@ import * as THREE from 'three/webgpu'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { color, float, mix, normalWorld, smoothstep, vec3, positionLocal, uniform } from 'three/tsl'
+import {
+  color, float, mix, normalView, normalWorld, positionLocal, screenCoordinate,
+  screenSize, smoothstep, uniform, vec2, vec3,
+} from 'three/tsl'
+
+// A limited blue print palette, with the shadow plate screened at an angle.
+// Keep the dots large enough to read as ink on small, high-density screens.
+function bluePrint() {
+  const light = normalWorld.dot(vec3(-0.67, 0.46, 0.82).normalize())
+  const pitch = screenSize.x.min(screenSize.y).mul(0.006).clamp(3.5, 9)
+  const xy = screenCoordinate.div(pitch)
+  const plate = vec2(xy.x.mul(0.94).add(xy.y.mul(0.342)), xy.y.mul(0.94).sub(xy.x.mul(0.342)))
+  const radius = float(0.32).sub(smoothstep(float(-0.24), float(0.26), light).mul(0.2))
+  const paper = smoothstep(radius.sub(0.095), radius.add(0.095), plate.fract().sub(0.5).length())
+  const ink = color('#2549BB')
+  const screen = mix(color('#4265D8'), color('#87A7F8'), paper)
+  const shadow = mix(ink, screen, smoothstep(float(-0.21), float(-0.12), light))
+  const face = mix(shadow, color('#C4DAFF'), smoothstep(float(0.14), float(0.24), light))
+  const highlight = mix(face, color('#FAFCFF'), smoothstep(float(0.65), float(0.73), light))
+  return mix(ink, highlight, smoothstep(float(0.08), float(0.22), normalView.z.abs()))
+}
 
 /** CC0 museum casts, suspended at architectural scale. */
 export function createDistantSculptures(onReady: () => void) {
   const group = new THREE.Group()
   const plaster = new THREE.MeshBasicNodeMaterial({ toneMapped: false })
-  const light = normalWorld.dot(vec3(-0.8, 0.55, 0.65).normalize()).mul(0.5).add(0.5)
-  plaster.colorNode = mix(color('#345eac'), color('#F4FFFD'),
-    smoothstep(float(0.12), float(1.08), light))
+  plaster.colorNode = bluePrint()
   const scanTime = uniform(0)
   const p = positionLocal
   // Restrict erosion to one edge and the neck; keep eyes, nose and mouth legible.
@@ -26,11 +44,13 @@ export function createDistantSculptures(onReady: () => void) {
   const gridX = smoothstep(float(0.92), float(0.99), p.x.mul(21).fract())
   const gridY = smoothstep(float(0.92), float(0.99), p.y.mul(21).fract())
   const gridZ = smoothstep(float(0.94), float(0.99), p.z.mul(21).fract())
-  scanMaterial.colorNode = mix(color('#184ED3'), color('#78C5FF'), band.mul(0.5).add(0.5))
-  scanMaterial.opacityNode = region.mul(gridX.max(gridY).max(gridZ)).mul(0.65)
+  scanMaterial.colorNode = mix(color('#254FD3'), color('#89A9FF'), band.mul(0.5).add(0.5))
+  scanMaterial.opacityNode = region.mul(gridX.max(gridY).max(gridZ)).mul(0.4)
   scanMaterial.positionNode = p.add(vec3(band.mul(region).mul(0.02), 0, region.mul(0.009)))
-  // Register the material before loading, so the music shader includes the scan.
+  // Register materials for the music shader, but never compile a render pass
+  // against the empty geometry while the museum scan is still downloading.
   const david = new THREE.Mesh(new THREE.BufferGeometry(), brokenPlaster)
+  david.visible = false
   david.position.set(-2.5, 5.8, -17)
   david.scale.setScalar(9.45)
   david.rotation.set(0.06, 0.48, 0.65)
@@ -89,6 +109,7 @@ export function createDistantSculptures(onReady: () => void) {
         dust.geometry = new THREE.BufferGeometry()
         dust.geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3))
       }
+      sculpture.visible = true
       onReady()
     }, undefined, error => {
       if (!disposed) onReady()

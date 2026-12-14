@@ -23,7 +23,9 @@ body {
 .studio-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .studio-mist {
   pointer-events: none; z-index: -1; transition: opacity .45s;
-  background: linear-gradient(90deg, #eff9ffdf 0%, #eff9ff9c 19%, transparent 48%);
+  background:
+    radial-gradient(ellipse 29% 54% at 14% 65%, #ffffffb8, #ffffff80 43%, transparent),
+    linear-gradient(90deg, #f7fbffef, #f7fbffba 20%, transparent 48%);
 }
 .studio.immersive .studio-mist { opacity: 0; }
 .studio button, :where(.bio-sheet) button { cursor: pointer; font: inherit; color: inherit; border: 0; background: none; }
@@ -78,9 +80,11 @@ body {
 .studio-instruction i { font: italic 16px var(--serif); }
 .studio-instruction svg { width: 30px; height: 28px; stroke-width: 1; }
 .studio-hint {
-  position: absolute; pointer-events: none; top: var(--hint-y); left: var(--hint-x); transform: translate(-50%, -145%);
-  padding: 9px 15px; color: white; background: #102c4bec; border-radius: 20px; font-size: 13px;
+  position: absolute; pointer-events: none; top: var(--hint-y); left: var(--hint-x); transform: translateX(-50%);
+  padding: 8px 14px; color: var(--ink); background: #f9fcfff5; border-radius: 20px; font-size: 13px;
+  box-shadow: 0 3px 16px #172e751f; white-space: nowrap;
 }
+.studio-hint::before { content: '✦'; color: var(--ocean); margin-right: 7px; }
 @media (max-aspect-ratio: 92/100) {
   .studio { --pad: 6vw; --edge: 3.2dvh; }
   .studio-top { top: max(2dvh, env(safe-area-inset-top)); }
@@ -103,6 +107,9 @@ body {
   .studio .studio-music, .studio-tools button { width: 38px; height: 38px; }
   .studio-instruction i { font-size: 14px; }
   .studio-instruction { gap: 6px; font-size: 11px; height: 38px; }
+}
+@media (max-height: 610px) and (max-aspect-ratio: 92/100) {
+  .studio-intro { padding-top: 12dvh; }
 }
 @media (max-height: 580px) and (min-aspect-ratio: 92/100) {
   .studio { --edge: 12px; }

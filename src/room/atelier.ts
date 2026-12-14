@@ -5,7 +5,7 @@ const dreamTime = uniform(0)
 export const setDreamMaterialTime = (t: number) => { dreamTime.value = t }
 
 // A moving band reveals an object's coordinate grid, then returns to porcelain.
-export function createAnomalousMaterial(baseHex: string) {
+export function createAnomalousMaterial(baseHex: string, backrest = false) {
   const material = new THREE.MeshBasicNodeMaterial({ toneMapped: false })
   const facing = normalWorld.dot(vec3(-0.34, 0.79, 0.51)).add(1).mul(0.5)
   const p = positionLocal
@@ -14,8 +14,10 @@ export function createAnomalousMaterial(baseHex: string) {
   const gx = smoothstep(float(0.9), float(0.99), p.x.mul(8).add(dreamTime.mul(0.04)).fract())
   const gy = smoothstep(float(0.9), float(0.99), p.y.add(p.z).mul(8).fract())
   const reveal = smoothstep(float(0.32), float(0.88), flow)
-  const surface = mix(shade, color('#C3D7FF'), reveal.mul(0.32))
-  material.colorNode = mix(surface, color('#134ED3'), gx.max(gy).mul(reveal).mul(0.55))
+  const surface = mix(shade, color('#C3D7FF'), reveal.mul(backrest ? 0.09 : 0.32))
+  const grid = mix(surface, color('#134ED3'), gx.max(gy).mul(reveal).mul(backrest ? 0.2 : 0.55))
+  const highlight = smoothstep(float(-0.28), float(0.32), p.y.sub(p.x.mul(0.32)))
+  material.colorNode = backrest ? mix(color('#1139B8'), grid.mul(1.26), highlight) : grid
   return material
 }
 
@@ -99,16 +101,40 @@ export function createFoldedSpace() {
   const energy = uniform(0)
   const field = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, toneMapped: false })
   const direction = positionLocal.normalize()
-  // Low-frequency volumetric drift gives all camera angles the same quiet depth.
-  const drift = vec3(time.mul(0.018), time.mul(-0.011), time.mul(0.014))
-  const haze = mx_fractal_noise_float(direction.mul(1.8).add(drift), 5, 2, 0.49)
-  const depth = smoothstep(float(-0.6), float(0.48), haze.sub(direction.y.mul(0.38)))
-  const base = mix(color('#78acee'), color('#F5FCFF'), depth)
-  const glint = direction.x.mul(0.65).add(direction.y.mul(0.8))
-    .add(haze.mul(0.38)).add(time.mul(0.055).sin().mul(0.12))
-  const veil = smoothstep(float(0.12), float(0.42), glint)
-    .mul(float(1).sub(smoothstep(float(0.42), float(0.82), glint)))
-  field.colorNode = mix(base, color('#E5F8FF'), veil.mul(float(0.18).add(energy.mul(0.07))))
+  // Two continuous cloud depths share the original five-octave budget (3 + 2).
+  // Different wind speeds create depth without extra geometry or texture reads.
+  const nearPoint = direction.mul(vec3(3.6, 5.1, 3.6))
+    .add(vec3(time.mul(0.007), time.mul(-0.0013), time.mul(0.004)))
+  const farPoint = direction.mul(vec3(2.4, 3.7, 2.4))
+    .add(vec3(time.mul(0.0024).add(8.6), time.mul(0.0006).add(3.2), time.mul(-0.0018).add(5.7)))
+  const nearNoise = mx_fractal_noise_float(nearPoint, 3, 2.1, 0.48).toVar('nearCloudDensity')
+  const farNoise = mx_fractal_noise_float(farPoint, 2, 2, 0.52).toVar('farCloudDensity')
+  const altitude = smoothstep(float(-0.7), float(0.08), direction.y)
+  const zenith = smoothstep(float(-0.54), float(0.55), direction.y)
+  const sky = mix(color('#EBF5FF'), color('#7FA9EB'), zenith)
+
+  // Broad forward scattering, with no visible sun disc or hard light band.
+  const sunFacing = direction.dot(vec3(-0.35, 0.48, -0.8)).max(0)
+  const scattering = sunFacing.mul(sunFacing).mul(sunFacing)
+  const atmosphere = mix(sky, color('#F4FAFF'), scattering.mul(0.27))
+  const distantCloud = smoothstep(float(0.02), float(0.43), farNoise)
+    .mul(0.55)
+  const distance = mix(atmosphere, color('#EEF7FF'), distantCloud)
+
+  // Tiny analytic wisps only perturb the cloud boundary; no sixth noise sample.
+  const edgeTexture = nearPoint.x.mul(17).add(nearPoint.y.mul(13)).add(nearPoint.z.mul(9)).sin()
+    .mul(nearPoint.x.mul(-11).add(nearPoint.y.mul(19)).add(nearPoint.z.mul(23)).sin()).mul(0.018)
+  const breath = time.mul(0.095).sin().mul(0.012)
+  const density = nearNoise.add(edgeTexture).add(breath)
+  const cloud = smoothstep(float(-0.06), float(0.28), density).mul(altitude)
+  const billow = smoothstep(float(0.02), float(0.48), nearNoise)
+  const cloudLight = billow.mul(0.76).add(scattering.mul(0.24))
+  const cloudBody = mix(color('#B8CFF0'), color('#FFFFFF'), cloudLight)
+  const rim = smoothstep(float(-0.035), float(0.045), density)
+    .mul(float(1).sub(smoothstep(float(0.055), float(0.19), density)))
+    .mul(altitude).mul(float(0.03).add(scattering.mul(0.08)))
+  const cumulus = mix(distance, cloudBody, cloud.mul(float(0.92).add(energy.mul(0.025))))
+  field.colorNode = mix(cumulus, color('#F9FCFF'), rim)
   group.add(new THREE.Mesh(new THREE.SphereGeometry(42, 64, 40), field))
   return {
     group,

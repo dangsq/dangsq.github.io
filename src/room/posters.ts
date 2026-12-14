@@ -1,13 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { toonMat } from './wood'
 
-/* ============================================================
-   大像素海报：Y2K 史莱姆三人组蹦蹦跳跳（纯装饰，与论文无关）
-   ============================================================ */
-
-const W = 88
-const H = 80
-
 function px(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, hex: string) {
   ctx.fillStyle = hex
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h))
@@ -25,112 +18,6 @@ function heart(ctx: CanvasRenderingContext2D, x: number, y: number, hex: string)
   px(ctx, x + 1, y + 3, 5, 1, hex)
   px(ctx, x + 2, y + 4, 3, 1, hex)
   px(ctx, x + 3, y + 5, 1, 1, hex)
-}
-
-/* A room inside the room: nested doorways drift out of alignment, with a dark sun. */
-const STARS: [number, number][] = Array.from({ length: 27 }, (_, i) => [
-  4 + ((i * 37 + i * i * 13) % 80),
-  5 + ((i * 19 + i * i * 7) % 69),
-])
-
-function drawY2KSlimes(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
-  ctx.clearRect(0, 0, w, h)
-  ctx.save()
-  ctx.beginPath()
-  ctx.ellipse(w / 2, h / 2, w * 0.49, h * 0.49, 0, 0, Math.PI * 2)
-  ctx.clip()
-  const bands = ['#0E2474', '#163DA9', '#174AD7', '#3066F0', '#5781F9', '#8DA9FF', '#ADCAFF', '#DEEAFF']
-  for (let i = 0; i < bands.length; i++) px(ctx, 0, i * h / bands.length, w, h / bands.length + 1, bands[i])
-
-  // Impossible horizon: its vanishing point slips independently of the architecture.
-  const vanishingX = w * 0.5 + Math.sin(t * 0.29) * 9
-  const vanishingY = h * 0.51 + Math.sin(t * 0.37) * 6
-  for (let i = 0; i < 8; i++) {
-    const size = 36 - i * 4
-    const offset = Math.sin(t * 0.41 + i * 0.75) * (i + 1) * 0.8
-    ctx.strokeStyle = i % 3 === 0 ? '#739AFF' : i % 3 === 1 ? '#F3F7FF' : '#9DB7FF'
-    ctx.globalAlpha = 0.18 + i * 0.06
-    ctx.lineWidth = i % 3 === 0 ? 1.5 : 1
-    ctx.beginPath()
-    ctx.ellipse(vanishingX + offset, vanishingY, size, size * 0.8, Math.sin(t * 0.2 + i) * 0.35, 0, Math.PI * 2)
-    ctx.stroke()
-  }
-  ctx.globalAlpha = 1
-
-  // A negative sun: bright corona, black center.
-  const sunX = vanishingX + Math.sin(t * 0.6) * 4
-  const sunY = vanishingY - 7
-  ctx.fillStyle = '#E6FBF6'
-  ctx.beginPath(); ctx.arc(sunX, sunY, 13, 0, Math.PI * 2); ctx.fill()
-  ctx.fillStyle = '#03040B'
-  ctx.beginPath(); ctx.arc(sunX + 3, sunY - 2, 13, 0, Math.PI * 2); ctx.fill()
-  ctx.strokeStyle = '#6DD2C7'
-  ctx.lineWidth = 1
-  ctx.beginPath(); ctx.arc(sunX, sunY, 16, -1.4, 1.7); ctx.stroke()
-
-  STARS.forEach(([sx, sy], i) => {
-    if (Math.sin(t * 1.8 + i * 3.7) > 0.17) sparkle(ctx, sx, sy, i % 2 ? '#E8FDFA' : '#4DD2E6')
-  })
-
-  // Scanline tears arrive in bursts, not as a constant texture.
-  if (Math.sin(t * 2.6) > 0.7) {
-    for (let i = 0; i < 5; i++) {
-      const y = (i * 19 + Math.floor(t * 8) * 7) % h
-      px(ctx, i % 2 ? 0 : 9, y, w - 12, 1, i % 2 ? '#53C1C6' : '#A1CEC2')
-    }
-  }
-  ctx.restore()
-}
-
-export type PosterWallHandle = {
-  group: THREE.Group
-  frame: THREE.Group
-  tick: (t: number) => void
-}
-
-export function buildPosterWall(): PosterWallHandle {
-  const group = new THREE.Group()
-
-  const canvas = document.createElement('canvas')
-  canvas.width = W
-  canvas.height = H
-  const ctx = canvas.getContext('2d')!
-  drawY2KSlimes(ctx, W, H, 0)
-
-  const tex = new THREE.CanvasTexture(canvas)
-  tex.magFilter = THREE.NearestFilter
-  tex.minFilter = THREE.NearestFilter
-  tex.colorSpace = THREE.SRGBColorSpace
-
-  // 大相框：热粉外框 + 白衬边（Y2K 双色描边）
-  const w = 2.2
-  const h = 2.0
-  const frame = new THREE.Group()
-
-  const t2 = 0.05
-
-  // 海报画面
-  const screen = new THREE.Mesh(
-    new THREE.PlaneGeometry(w - t2 * 2 + 0.02, h - t2 * 2 + 0.02),
-    new THREE.MeshBasicNodeMaterial({ map: tex, transparent: true }),
-  )
-  screen.position.z = 0.012
-
-  frame.add(screen)
-  frame.position.set(0, 2.6, -4.86)
-  frame.rotation.z = 0.012 // 手挂微歪
-  group.add(frame)
-
-  // 12fps 节流重绘
-  let lastDraw = -1
-  const tick = (t: number) => {
-    if (t - lastDraw < 1 / 12) return
-    lastDraw = t
-    drawY2KSlimes(ctx, W, H, t)
-    tex.needsUpdate = true
-  }
-
-  return { group, frame, tick }
 }
 
 /* ============================================================

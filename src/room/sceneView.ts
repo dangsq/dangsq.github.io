@@ -1,8 +1,8 @@
 import * as THREE from 'three/webgpu'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { buildRoom, type RoomHandle } from './scene'
+import type { SceneItem as Item } from './hotspots'
 
-type Item = 'music' | 'papers' | 'projects'
 type Events = {
   onReady: () => void
   onError: () => void
@@ -21,6 +21,8 @@ export function createSceneView(mount: HTMLDivElement, events: Events) {
   const ray = new THREE.Raycaster()
   const targets: THREE.Object3D[] = []
   const items = new Map<THREE.Object3D, Item>()
+  const bounds = new THREE.Box3()
+  const projection = new THREE.Matrix4()
   const down = new THREE.Vector2()
   const handlers = new AbortController()
   const observer = new ResizeObserver(resize)
@@ -36,6 +38,7 @@ export function createSceneView(mount: HTMLDivElement, events: Events) {
   let time = 0.42
   let pivot = 0
   let pressed = false
+  let pressedItem: Item | '' = ''
   let hover: Item | '' = ''
   let raf = 0
   let width = 1, height = 1
@@ -62,9 +65,15 @@ export function createSceneView(mount: HTMLDivElement, events: Events) {
     // Keep the desk inside the opening spread and leave the type clear.
     pivot = portrait ? 0 : 0.1435
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(
-      portrait ? Math.max(0.61, 0.435 / aspect) : Math.max(0.497, 0.773 / aspect)
+      portrait ? Math.max(0.685, 0.435 / aspect) : Math.max(0.497, 0.773 / aspect)
     ))
-    room.sculpture.position.set(portrait ? -1.2 : -4.0, portrait ? -2.9 : -5.95, 0)
+    // Let the gaze fall on the laptop, with space for the title on tall screens.
+    if (portrait) {
+      const compact = THREE.MathUtils.smoothstep(aspect, 0.47, 0.64)
+      room.sculpture.position.set(-0.1, -2.7, -3.6 * compact)
+    } else {
+      room.sculpture.position.set(1.15, -1.2, height < 500 ? -3 : 0)
+    }
     renderer.setPixelRatio(Math.min(devicePixelRatio, portrait ? 1.5 : 1.65))
     renderer.setSize(width, height)
     dirty = true
@@ -76,25 +85,33 @@ export function createSceneView(mount: HTMLDivElement, events: Events) {
     let hit = ray.intersectObjects(targets, true)[0]?.object
     while (hit) {
       const item = items.get(hit)
-      if (item) return item
+      if (item) return { item, object: hit }
       hit = hit.parent!
     }
-    return '' as const
   }
 
   function highlight(item: Item | '') {
     if (hover === item) return
     hover = item
+    dirty = true
     mount.style.cursor = item ? 'pointer' : 'grab'
     events.onHover(item)
   }
 
   function pointerMove(e: PointerEvent) {
     if (e.pointerType === 'touch' || pressed) return
-    highlight(pick(e))
-    if (hover) {
+    const hit = pick(e)
+    highlight(hit?.item ?? '')
+    if (hit) {
+      // Position the label above the object, so the response stays visible even
+      // when the pointer is near the bottom of the screen or book spine.
+      projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+      bounds.setFromObject(hit.object).applyMatrix4(projection)
+      const top = (1 - bounds.max.y) * height / 2
+      const clearance = hit.item === 'papers' ? 46 + Math.min(height, width) * 0.025 : 48
+      const hintY = top > clearance ? top - clearance : Math.min(height - 45, (1 - bounds.min.y) * height / 2 + 12)
       studio.style.setProperty('--hint-x', Math.min(Math.max(e.clientX, 90), width - 90) + 'px')
-      studio.style.setProperty('--hint-y', Math.max(60, e.clientY) + 'px')
+      studio.style.setProperty('--hint-y', hintY + 'px')
     }
     if (!reduced.matches) drift.set(pointer.x * 9, -pointer.y * 6)
   }
@@ -115,8 +132,7 @@ export function createSceneView(mount: HTMLDivElement, events: Events) {
     controls.update()
     offset.lerp(drift, 0.065)
     camera.setViewOffset(width, height, -width * pivot + offset.x, height * (width / height <= .92 ? .065 : .007) + offset.y, width, height)
-    room.posterWall.tick(time)
-    room.tick(time)
+    room.tick(time, hover, reduced.matches)
     try {
       renderer.render(room.scene, camera)
       if (loaded && !revealed) {
@@ -169,6 +185,8 @@ export function createSceneView(mount: HTMLDivElement, events: Events) {
     canvas.addEventListener('pointercancel', () => { pressed = false; pointerLeave() }, options)
     canvas.addEventListener('pointerdown', e => {
       pressed = e.button === 0 && e.isPrimary
+      // A lifted book can move away from the pointer as its hover fades.
+      pressedItem = pressed ? pick(e)?.item ?? '' : ''
       down.set(e.clientX, e.clientY)
       highlight('')
     }, options)
@@ -176,8 +194,7 @@ export function createSceneView(mount: HTMLDivElement, events: Events) {
       const click = pressed && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6
       pressed = false
       if (!click) return
-      const item = pick(e)
-      if (item) events.onPick(item)
+      if (pressedItem) events.onPick(pressedItem)
     }, options)
     raf = requestAnimationFrame(frame)
   }

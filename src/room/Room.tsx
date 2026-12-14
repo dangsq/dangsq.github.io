@@ -55,7 +55,7 @@ export function Room() {
     <>
       {(visited || !page) && <Studio active={!page} onOpen={open} />}
       {(page === 'about' || page === 'contact') && <Profile page={page} onClose={close} />}
-      <Suspense fallback={<div className="studio-pending" role="status"><img src="/favicon.svg" alt="加载中" /></div>}>
+      <Suspense fallback={<div className="studio-pending" role="status"><img src="/favicon.svg?v=2" alt="加载中" /></div>}>
         {page === 'works' && <Collection onClose={close} slug={slug} onSelect={select} />}
         {page === 'papers' && <Research onClose={close} slug={slug} onSelect={select} />}
       </Suspense>

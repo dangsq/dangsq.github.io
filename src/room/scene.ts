@@ -1,20 +1,21 @@
 import * as THREE from 'three/webgpu'
 import { toonMat, addOutline, rbox } from './wood'
 import { createAnomalousMaterial, createFoldedSpace, setDreamMaterialTime } from './atelier'
-import { buildPosterWall, buildMikuPoster, type PosterWallHandle } from './posters'
+import { buildMikuPoster } from './posters'
 import { createDreamObjects } from './dreamObjects'
 import { createDistantSculptures } from './distantSculptures'
 import { createMusicShader } from './musicShader'
 import { MUSIC_BAR_SECONDS, MUSIC_BEAT_SECONDS } from './music'
+import { createDeskShadows } from './deskShadows'
+import type { SceneItem } from './hotspots'
 
 export type RoomHandle = {
   scene: THREE.Scene
   lampLight: THREE.PointLight
   sunLight: THREE.DirectionalLight
-  posterWall: PosterWallHandle
   sculpture: THREE.Group
   setSpeakerPlaying: (clock: (() => number) | null) => void
-  tick: (t: number) => void
+  tick: (t: number, hover: SceneItem | '', reduced: boolean) => void
   setNight: (on: boolean) => void
   dispose: () => void
 }
@@ -60,18 +61,25 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
   const distantSculptures = createDistantSculptures(onModelReady)
   scene.add(distantSculptures.group)
 
-  // 哑光墙贴：保留原本的爱心图案，但不发光。
+  // A cut-paper glint echoes the four-point star in the masthead.
   const heartShape = new THREE.Shape()
   heartShape.moveTo(0, -0.34)
   heartShape.bezierCurveTo(-0.2, -0.1, -0.46, 0.08, -0.42, 0.27)
   heartShape.bezierCurveTo(-0.38, 0.48, -0.12, 0.47, 0, 0.29)
   heartShape.bezierCurveTo(0.12, 0.47, 0.38, 0.48, 0.42, 0.27)
   heartShape.bezierCurveTo(0.46, 0.08, 0.2, -0.1, 0, -0.34)
+  const glint = new THREE.Path()
+  glint.moveTo(-0.22, 0.36)
+  glint.quadraticCurveTo(-0.21, 0.24, -0.12, 0.23)
+  glint.quadraticCurveTo(-0.21, 0.22, -0.22, 0.10)
+  glint.quadraticCurveTo(-0.23, 0.22, -0.32, 0.23)
+  glint.quadraticCurveTo(-0.23, 0.24, -0.22, 0.36)
+  heartShape.holes.push(glint)
   const heartStickerGeometry = new THREE.ShapeGeometry(heartShape)
   for (const [x, y, scale, tilt, tint] of [
     [-2.78, 3.05, 0.44, -0.15, C.blue],
     [-2.42, 3.19, 0.28, 0.23, C.enamel],
-    [0.65, 2.12, 0.32, 0.17, C.blue],
+    [1.78, 2.62, 0.32, 0.17, C.blue],
   ] as const) {
     const sticker = new THREE.Mesh(heartStickerGeometry, new THREE.MeshBasicNodeMaterial({
       color: tint, side: THREE.DoubleSide,
@@ -81,12 +89,6 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
     sticker.rotation.z = tilt
     scene.add(sticker)
   }
-
-  /* ── 大像素海报：后墙正中 ── */
-  const posterWall = buildPosterWall()
-  posterWall.group.position.x = -3.9
-  posterWall.frame.scale.setScalar(0.42)
-  scene.add(posterWall.group)
 
   /* ── Miku 像素海报：后墙右侧（动态）── */
   const mikuPoster = buildMikuPoster()
@@ -164,10 +166,19 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
     scene.add(p)
   })
 
-  // 彩灯闪烁 + 向日葵随风摇晃
   let lastScreenT = -1
   let musicClock: (() => number) | null = null
-  const tick = (t: number) => {
+  let lastTick = 0, screenFocus = 0, bookFocus = 0, speakerFocus = 0
+  const tick: RoomHandle['tick'] = (t, hover, reduced) => {
+    const dt = t - lastTick
+    lastTick = t
+    const ease = (value: number, item: SceneItem) => {
+      const target = hover === item ? 1 : 0
+      return reduced ? target : THREE.MathUtils.damp(value, target, 12, dt)
+    }
+    screenFocus = ease(screenFocus, 'projects')
+    bookFocus = ease(bookFocus, 'papers')
+    speakerFocus = ease(speakerFocus, 'music')
     const musicPlaying = !!musicClock
     musicShader.tick(t, musicPlaying)
     foldedSpace.tick(t, musicPlaying)
@@ -176,17 +187,16 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
     dreamObjects.tick(t)
     // The room never quite settles: familiar objects drift on different cycles.
     const drift = musicPlaying ? 1.45 : 1
-    props.position.y = 0.08
-    bear.position.set(-0.9 + Math.sin(t * 0.31) * 0.16,
-      0.91 + Math.sin(t * 0.67 + 0.8) * 0.025, -3.7 + Math.cos(t * 0.27) * 0.1)
+    bear.position.set(-0.88 + Math.sin(t * 0.31) * 0.07,
+      1.15 + Math.sin(t * 0.67 + 0.8) * 0.014, -3.7 + Math.cos(t * 0.27) * 0.1)
     bear.rotation.y = Math.sin(t * 0.24) * 0.25
     bear.rotation.z = Math.sin(t * 0.43) * 0.07
-    slime.position.set(0.35 + Math.sin(t * 0.39 + 2) * 0.19,
-      0.98 + Math.sin(t * 0.83 + 2) * 0.018, -3.62 + Math.cos(t * 0.32 + 1) * 0.13)
+    slime.position.set(0.32 + Math.sin(t * 0.39 + 2) * 0.08,
+      1.13 + Math.sin(t * 0.83 + 2) * 0.018, -3.56 + Math.cos(t * 0.32 + 1) * 0.1)
     slime.rotation.y = -0.25 + Math.sin(t * 0.3 + 1) * 0.3
     slime.rotation.z = Math.sin(t * 0.51 + 1) * 0.09
-    clock.position.set(-1.25 + Math.sin(t * 0.23 + 1.5) * 0.1,
-      1.045 + Math.sin(t * 0.58 + 2.4) * 0.018, -3.42 + Math.cos(t * 0.29 + 0.7) * 0.065)
+    clock.position.set(-1.29 + Math.sin(t * 0.23 + 1.5) * 0.055,
+      1.237 + Math.sin(t * 0.58 + 2.4) * 0.016, -3.42 + Math.cos(t * 0.29 + 0.7) * 0.065)
     clock.rotation.y = 0.3 + Math.sin(t * 0.26) * 0.18
     clock.rotation.z = Math.sin(t * 0.46 + 1.3) * 0.12
     surfaceRipples.forEach(({ mesh, object, phase }, i) => {
@@ -195,35 +205,39 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
       mesh.scale.setScalar(0.8 + expansion * 0.65)
       mesh.material.opacity = Math.sin(expansion * Math.PI) * 0.32
     })
-    displayBook.position.y = 1.12 + Math.sin(t * 0.29 + 1.4) * 0.15
-    displayBook.rotation.z = 0.04 + Math.sin(t * 0.42 + 0.8) * 0.11
-    mug.position.y = 1.03 + Math.sin(t * 0.41 + 2.2) * 0.025
+    uprightBooks.forEach(({ book, lift, cover }) => {
+      book.position.y = 1.41 + (reduced ? 0 : bookFocus * lift)
+      cover.emissiveIntensity = 0.32 + bookFocus * 0.22
+    })
+    displayBook.position.y = 1.45 + Math.sin(t * 0.29 + 1.4) * 0.02
+    displayBook.rotation.z = 0.04 + Math.sin(t * 0.42 + 0.8) * 0.06
+    mug.position.y = 1.135 + Math.sin(t * 0.41 + 2.2) * 0.025
     mug.rotation.z = Math.sin(t * 0.51 + 0.4) * 0.09
-    laptop.position.y = 1.2 + Math.sin(t * 0.62 + 2.7) * 0.04
+    laptop.position.y = 1.205 + Math.sin(t * 0.62 + 2.7) * 0.035
     laptop.rotation.y = 0.15 + Math.sin(t * 0.36) * 0.06
-    speaker.position.y = 1.2 + Math.sin(t * 0.92 + 1.8) * 0.04
+    lapScreen.rotation.x = -0.28 + (reduced ? 0 : screenFocus * 0.17)
+    lapDisplay.material.color.setScalar(0.88 + screenFocus * 0.25)
+    lapBezel.material.emissiveIntensity = 0.32 + screenFocus * 1.35
+    speaker.position.y = 1.218 + Math.sin(t * 0.92 + 1.8) * 0.035
     chair.position.y = 0.26 + Math.sin(t * 0.29 * drift + 1.1) * 0.12
     chair.position.z = -3.03 + Math.sin(t * 0.21) * 0.15
     chair.rotation.x = Math.sin(t * 0.19) * 0.13
     blanket.position.y = 0.39 + Math.sin(t * 0.22 + 1) * 0.1
     blanket.rotation.z = Math.sin(t * 0.17) * 0.08
     chair.rotation.y = Math.PI - 0.35 + Math.sin(t * 0.42) * 0.085
-    posterWall.group.position.y = 1.3 + Math.sin(t * 0.37 + 0.4) * 0.09
-    posterWall.frame.position.z = -4.72 + Math.sin(t * 0.41 + 0.6) * 0.14
-    posterWall.frame.rotation.y = Math.sin(t * 0.35) * 0.11
-    posterWall.frame.rotation.x = Math.sin(t * 0.27 + 1.2) * 0.05
-    posterWall.frame.rotation.z = 0.012 + Math.sin(t * 0.29) * 0.035
     mikuPoster.group.position.y = 1.9 + Math.sin(t * 0.49 + 2) * 0.065
     mikuPoster.group.position.z = -6.2 + Math.sin(t * 0.39 + 1.8) * 0.13
     mikuPoster.group.rotation.z = Math.sin(t * 0.32 + 1.7) * 0.035
     sfSway.rotation.z = Math.sin(t * 0.9) * 0.045
     sfSway.rotation.x = Math.cos(t * 0.7) * 0.03
+    let beat = 0
     if (musicClock) {
       const elapsed = musicClock()
       const phase = (elapsed / MUSIC_BEAT_SECONDS) * Math.PI * 2
       const section = Math.floor(elapsed / (MUSIC_BAR_SECONDS * 8)) % 4
       const palette = musicPalettes[section]
       const pulse = Math.pow(Math.max(0, Math.cos(phase)), 6)
+      if (!reduced) beat = pulse
       ;(scene.background as THREE.Color).lerp(palette.bg, 0.035)
       ambient.color.lerp(palette.left, 0.035)
       hemi.color.lerp(palette.right, 0.035)
@@ -253,6 +267,15 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
       duck.rotation.z = Math.sin(phase * 0.5 + 2) * 0.17
       sfSway.rotation.z += Math.sin(phase) * 0.18
     }
+    const driver = reduced ? 0 : speakerFocus * 0.08 + beat * 0.21
+    cone.scale.setScalar(1 + driver)
+    center.scale.setScalar(1 + driver * 1.35)
+    cone.position.z = 0.135 + beat * 0.012
+    center.position.z = cone.position.z + 0.003
+    speaker.scale.setScalar(1 + beat * 0.028)
+    speakerLed.material.color.copy(musicPlaying ? ledPlaying : ledIdle).lerp(ledHover, speakerFocus)
+    speakerLed.scale.setScalar(1 + (reduced ? 0 : speakerFocus * 0.28 + beat * 0.26))
+    shadows.tick(t)
     mikuPoster.tick(t)
     // 12fps 刷新两块屏幕的像素动画
     if (t - lastScreenT > 0.08) {
@@ -342,6 +365,7 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
   clothTop.position.set(0, 1.11, -4.06)
   clothTop.receiveShadow = true
   scene.add(clothTop)
+  const shadows = createDeskShadows(clothTop)
   // 垂边纹理（底部扇贝镂空）
   const clothSkirtCv = document.createElement('canvas')
   clothSkirtCv.width = 128; clothSkirtCv.height = 64
@@ -352,8 +376,17 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
     // 蓝色滚边
     c.fillStyle = C.blue
     c.fillRect(0, 40, 128, 4)
+    // A lit fold at the top and a cool, scalloped hem.
+    const edge = c.createLinearGradient(0, 0, 0, 54)
+    edge.addColorStop(0, '#ffffff59')
+    edge.addColorStop(0.12, '#485db408')
+    edge.addColorStop(0.8, '#122d902d')
+    edge.addColorStop(1, '#08155055')
+    c.fillStyle = edge
+    c.fillRect(0, 0, 128, 64)
     // 底部扇贝镂空
     c.globalCompositeOperation = 'destination-out'
+    c.fillStyle = '#000'
     for (let x = cell / 2; x <= 128; x += cell) {
       c.beginPath()
       c.arc(x, 64, cell * 0.62, 0, Math.PI * 2)
@@ -372,16 +405,17 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
   }
   // 前垂边（桌前缘）
   const skirtF = new THREE.Mesh(new THREE.PlaneGeometry(3.48, 0.4), makeSkirtMat())
-  skirtF.material.map!.repeat.set(7, 1)
-  skirtF.position.set(0, 0.906, -3.2)
+  skirtF.material.map!.repeat.set(6, 1)
+  skirtF.position.set(0, 0.91, -3.17)
   // 左右垂边
   const skirtL = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 0.4), makeSkirtMat())
-  skirtL.material.map!.repeat.set(3.5, 1)
+  skirtL.material.map!.repeat.set(3, 1)
+  skirtL.material.color.set('#c7d3f5')
   skirtL.rotation.y = -Math.PI / 2
-  skirtL.position.set(-1.735, 0.906, -4.06)
+  skirtL.position.set(-1.74, 0.91, -4.06)
   const skirtR = skirtL.clone()
   skirtR.rotation.y = Math.PI / 2
-  skirtR.position.x = 1.735
+  skirtR.position.x = 1.74
   scene.add(skirtF, skirtL, skirtR)
 
   /* ── 蓝色座椅 ── */
@@ -397,14 +431,17 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
   cushion.position.y = 0.51
   cushion.castShadow = true
   addOutline(cushion, 0.01)
-  // 椅背 + 爱心镂空装饰
-  const backrest = new THREE.Mesh(rbox(0.5, 0.55, 0.05, 0.024), chairMat)
+  // The back faces the visitor when the camera opens.
+  const backrest = new THREE.Mesh(rbox(0.5, 0.55, 0.066, 0.03), createAnomalousMaterial(C.enamel, true))
   backrest.position.set(0, 0.82, -0.22)
   backrest.castShadow = true
   addOutline(backrest, 0.012)
-  const heartDeco = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.02), toonMat(C.blue))
-  heartDeco.position.set(0, 0.82, -0.185)
-  heartDeco.rotation.z = Math.PI / 4
+  const heartDeco = new THREE.Mesh(heartStickerGeometry, new THREE.MeshBasicNodeMaterial({
+    color: C.porcelain, side: THREE.DoubleSide,
+  }))
+  heartDeco.scale.setScalar(0.145)
+  heartDeco.position.set(0, 0.845, -0.254)
+  heartDeco.rotation.z = 0.12
   const cLegGeo = new THREE.CylinderGeometry(0.03, 0.028, 0.46, 10)
   const cLegs = [[-0.2, -0.19], [0.2, -0.19], [-0.2, 0.19], [0.2, 0.19]].map(([x, z]) => {
     const l = new THREE.Mesh(cLegGeo, chairMat)
@@ -565,6 +602,7 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
 
   /* ── 桌面物件 ── */
   const props = new THREE.Group()
+  props.position.y = 0.014
 
   /* ── 桌面右前：可点击的迷你音响 ── */
   const speaker = new THREE.Group()
@@ -580,7 +618,10 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
   cone.position.set(0, 0.27, 0.135)
   const center = new THREE.Mesh(new THREE.CircleGeometry(0.025, 24), toonMat('#FFF9F0'))
   center.position.set(0, 0.27, 0.137)
-  const speakerLed = new THREE.Mesh(new THREE.SphereGeometry(0.019, 12, 8), new THREE.MeshBasicNodeMaterial({ color: '#9A93A6' }))
+  const ledIdle = new THREE.Color('#9A93A6'), ledPlaying = new THREE.Color('#36DC94'), ledHover = new THREE.Color(C.blue)
+  const speakerLed = new THREE.Mesh(new THREE.SphereGeometry(0.019, 12, 8), new THREE.MeshBasicNodeMaterial({
+    color: ledIdle, transparent: true,
+  }))
   speakerLed.position.set(0.1, 0.08, 0.135)
   speaker.add(speakerBody, speakerFace, grille, cone, center, speakerLed)
   speaker.position.set(1.48, 1.1, -3.38)
@@ -590,8 +631,7 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
   const setSpeakerPlaying = (clock: (() => number) | null) => {
     musicClock = clock
     const on = !!clock
-    ;(speakerLed.material as THREE.MeshBasicNodeMaterial).color.set(on ? '#77E5A8' : '#9A93A6')
-    ;(cone.material as THREE.MeshToonNodeMaterial).color.set(on ? '#F9B779' : C.periwinkle)
+    cone.material.emissive.set(on ? '#F9B779' : C.periwinkle)
     musicMotes.forEach(({ mesh }) => { mesh.visible = on })
     if (!on) {
       musicGlowLeft.intensity = 0
@@ -607,8 +647,8 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
     }
   }
 
-  // 书：三本竖立书排（书脊朝镜头）+ 粉色书立 + 一本封面朝外斜靠墙的展示书
-  const bookColors = [C.blue, C.periwinkle, C.enamel, '#E9BB89']
+  // Three bound volumes and a face-out book behind the speaker.
+  const bookColors = [C.blue, C.porcelain, C.enamel, C.periwinkle]
   const bookLabels = ['研究', '设计', '游戏', '我']
   const pagesMat = toonMat('#F7F2E6')
   const makeBook = (c: string) => {
@@ -624,17 +664,34 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
     front.castShadow = true
     const back = new THREE.Mesh(rbox(0.44, 0.62, 0.02, 0.009), coverMat)
     back.position.z = -0.045
-    book.add(pages, front, back)
-    return book
+    const spine = new THREE.Mesh(rbox(0.038, 0.62, 0.112, 0.017), coverMat)
+    spine.position.x = -0.219
+    const foil = new THREE.MeshBasicNodeMaterial({ color: c === C.porcelain ? C.blue : C.porcelain })
+    for (const y of [0.234, 0.207, -0.232]) {
+      const rule = new THREE.Mesh(new THREE.PlaneGeometry(0.084, 0.009), foil)
+      rule.position.set(-0.239, y, 0)
+      rule.rotation.y = -Math.PI / 2
+      book.add(rule)
+    }
+    book.add(pages, front, back, spine)
+    return { book, cover: coverMat }
   }
   // 三本竖立：书脊朝镜头，整齐一排（厚 0.11，间距 0.115 紧贴）
-  for (let i = 0; i < 3; i++) {
-    const book = makeBook(bookColors[i])
+  const uprightBooks = [0.05, 0.135, 0.08].map((lift, i) => {
+    const { book, cover } = makeBook(bookColors[i])
     book.rotation.y = Math.PI / 2
     book.position.set(-1.5 + i * 0.115, 1.41, -4.5)
     book.userData = { kind: 'book', label: bookLabels[i], index: i }
     props.add(book)
-  }
+    shadows.add(book, 0.145, 0.39)
+    return { book, cover, lift }
+  })
+  // Keep the foot of the row clickable while the books lift away from it.
+  const bookFoot = new THREE.Mesh(new THREE.BoxGeometry(0.345, 0.14, 0.44))
+  bookFoot.position.set(-1.385, 1.17, -4.5)
+  bookFoot.visible = false
+  bookFoot.userData.kind = 'book'
+  props.add(bookFoot)
   // L 形书立（白菱形装饰），抵住书排右端
   const bookend = new THREE.Group()
   const bePlate = new THREE.Mesh(rbox(0.03, 0.56, 0.22, 0.012), toonMat(C.enamel))
@@ -652,7 +709,7 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
   bookend.userData = { kind: 'bookend' }
   props.add(bookend)
   // 第四本：斜靠后墙展示（右侧空墙区，避开海报与收纳柜）
-  const displayBook = makeBook(bookColors[3])
+  const { book: displayBook } = makeBook(bookColors[3])
   displayBook.position.set(1.42, 1.41, -4.85)
   displayBook.rotation.x = -0.16
   displayBook.rotation.z = 0.04
@@ -1347,7 +1404,7 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
   slime.userData = { kind: 'slime' }
   props.add(slime)
 
-  // Thin, flat wakes mark the cloth as a waterline; objects pass through it.
+  // Faint wakes below the hovering toys.
   const surfaceRipples = [
     { object: bear, radius: 0.16 }, { object: clock, radius: 0.105 },
     { object: slime, radius: 0.11 },
@@ -1417,6 +1474,19 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
   sunflower.position.set(-0.7, 1.1, -4.42)
   sunflower.userData = { kind: 'sunflower' }
   props.add(sunflower)
+
+  shadows.add(bear, 0.31, 0.27, 1.13)
+  shadows.add(slime, 0.21, 0.22, 1.1)
+  shadows.add(clock, 0.185, 0.14, 1.21)
+  shadows.add(laptop, 0.55, 0.37)
+  shadows.add(speaker, 0.34, 0.25)
+  shadows.add(displayBook, 0.42, 0.19)
+  shadows.add(sunflower, 0.165, 0.16)
+  shadows.add(paperStack, 0.54, 0.63)
+  shadows.add(organizer, 0.4, 0.3)
+  shadows.add(hhDock, 0.39, 0.16)
+  shadows.add(mug, 0.19, 0.17)
+  shadows.add(leek, 0.11, 0.12)
 
   /* ── 房间毛绒玩偶（与小熊同风格）：床上兔子 / 地毯小猫 / 书架小鸭 ── */
 
@@ -1812,6 +1882,7 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
 
   const dispose = () => {
     distantSculptures.dispose()
+    shadows.dispose()
     scene.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         obj.geometry.dispose()
@@ -1833,5 +1904,5 @@ export function buildRoom(onModelReady: () => void): RoomHandle {
   dreamObjects.setDestination(foreground.worldToLocal(new THREE.Vector3(8.5, 7.6, -20)))
   const musicShader = createMusicShader(scene)
 
-  return { scene, lampLight, sunLight: sun, posterWall, sculpture: distantSculptures.group, setSpeakerPlaying, tick, setNight, dispose }
+  return { scene, lampLight, sunLight: sun, sculpture: distantSculptures.group, setSpeakerPlaying, tick, setNight, dispose }
 }

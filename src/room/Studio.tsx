@@ -87,7 +87,7 @@ export function Studio({ active, onOpen }: StudioProps) {
     <div className="studio-mist" />
     {!hidden && <>
       <header className="studio-top">
-        <div className="studio-brand"><img src="/favicon.svg" width="46" height="46" alt="" />党圣奇</div>
+        <div className="studio-brand"><img src="/favicon.svg?v=2" width="46" height="46" alt="" />党圣奇</div>
         <nav aria-label="个人信息">
           <a href="#about" onClick={e => onOpen('about', e)}>关于 <i>About</i></a>
           <a href="#contact" onClick={e => onOpen('contact', e)}>联系 <i>Contact</i></a>
