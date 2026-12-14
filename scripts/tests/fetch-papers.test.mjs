@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildSnapshot, mergePublications } from '../fetch-papers.mjs'
+import { buildSnapshot, mergePublications, restoreCache, isValidCache, verifiedPublication } from '../fetch-papers.mjs'
 
 const oldTime = '2026-09-01T16:14:21.041Z'
 const now = '2026-11-10T01:00:00.000Z'
@@ -53,4 +53,61 @@ test('reviewed preprint alias merges but unrelated similar titles remain separat
   ])
   assert.equal(papers.length, 2)
   assert.equal(papers.find(p => p.title === formal.title).citationCount, 9)
+})
+
+test('a published cache survives the next independent CI checkout and a source outage', () => {
+  const freshPaper = { ...cachedPaper, title: 'New S2-only paper', venue: 'arXiv.org', arxiv: '2612.00001' }
+  const previousDeploy = buildSnapshot(cached, [failure, success([freshPaper])], '2026-12-14T00:00:00Z')
+  const restored = restoreCache(cached, previousDeploy)
+  const nextDeploy = buildSnapshot(restored, [success([{ ...cachedPaper, type: 'Conference and Workshop Papers' }]), failure], '2026-12-21T00:00:00Z')
+  assert.equal(nextDeploy.papers.length, 2)
+  assert.ok(nextDeploy.papers.some(p => p.title === freshPaper.title))
+  assert.equal(nextDeploy.sourceStatus['Semantic Scholar'].lastSuccessAt, previousDeploy.fetchedAt)
+})
+
+test('restore respects a newer local review and retains remote-only papers', () => {
+  const local = { ...cached, reviewedAt: '2026-12-13', papers: [{ ...cachedPaper, authors: ['Corrected local spelling'] }] }
+  const published = { ...cached, fetchedAt: '2026-12-07T00:00:00Z', papers: [cachedPaper, { ...cachedPaper, title: 'Remote-only paper' }] }
+  const restored = restoreCache(local, published)
+  assert.equal(restored.papers.length, 2)
+  assert.deepEqual(restored.papers.find(p => p.title === cachedPaper.title).authors, ['Corrected local spelling'])
+  assert.equal(restored.fetchedAt, published.fetchedAt)
+  assert.equal(restored.reviewedAt, local.reviewedAt)
+  assert.strictEqual(restoreCache(local, { papers: [{ title: 'Invalid' }] }), local)
+  assert.equal(isValidCache({ papers: [] }), false)
+})
+
+const preprint = { ...cachedPaper, authors: ['Shengqi Dang'], venue: 'arXiv.org', stamp: 'arXiv 2025', year: 2025, url: 'https://arxiv.org/abs/2501.00001' }
+const candidate = { ...preprint, venue: 'ACM CHI', doi: '10.1145/verified-example' }
+const crossref = {
+  DOI: candidate.doi, type: 'proceedings-article', title: [candidate.title],
+  author: [{ given: 'Shengqi', family: 'Dang' }],
+  'container-title': ['ACM CHI'], published: { 'date-parts': [[2026, 4, 20]] },
+}
+
+test('verified publisher metadata promotes a preprint and future preprint data cannot downgrade it', () => {
+  const publication = verifiedPublication(candidate, crossref)
+  assert.equal(publication.year, 2026)
+  const [promoted] = mergePublications([preprint], [], [{ ...candidate, verifiedPublication: publication }])
+  assert.equal(promoted.venue, 'ACM CHI')
+  assert.equal(promoted.year, 2026)
+  assert.equal(promoted.url, `https://doi.org/${candidate.doi}`)
+  assert.equal(promoted.stamp, 'CHI 2026')
+  const [again] = mergePublications([promoted], [], [{ ...preprint, citationCount: 10 }])
+  assert.equal(again.venue, promoted.venue)
+  assert.equal(again.url, promoted.url)
+  assert.equal(again.citationCount, 10)
+})
+
+test('an unrelated DOI, author, preprint DOI or missing publication date cannot promote a paper', () => {
+  for (const record of [
+    { ...crossref, DOI: '10.1145/different' },
+    { ...crossref, title: ['An unrelated paper'] },
+    { ...crossref, author: [{ given: 'Someone', family: 'Else' }] },
+    { ...crossref, published: undefined },
+  ]) assert.equal(verifiedPublication(candidate, record), null)
+  assert.equal(verifiedPublication({ ...candidate, doi: '10.48550/arXiv.2501.00001' }, crossref), null)
+  const [unchanged] = mergePublications([preprint], [], [candidate])
+  assert.equal(unchanged.venue, preprint.venue)
+  assert.equal(unchanged.url, preprint.url)
 })

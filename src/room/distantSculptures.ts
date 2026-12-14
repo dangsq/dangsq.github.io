@@ -1,14 +1,15 @@
 import * as THREE from 'three/webgpu'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { color, float, mix, normalWorld, smoothstep, vec3, positionLocal, uniform } from 'three/tsl'
 
 /** CC0 museum casts, suspended at architectural scale. */
-export function createDistantSculptures() {
+export function createDistantSculptures(onReady: () => void) {
   const group = new THREE.Group()
   const plaster = new THREE.MeshBasicNodeMaterial({ toneMapped: false })
   const light = normalWorld.dot(vec3(-0.8, 0.55, 0.65).normalize()).mul(0.5).add(0.5)
-  plaster.colorNode = mix(color('#508AC1'), color('#F4FFFD'),
+  plaster.colorNode = mix(color('#345eac'), color('#F4FFFD'),
     smoothstep(float(0.12), float(1.08), light))
   const scanTime = uniform(0)
   const p = positionLocal
@@ -25,17 +26,17 @@ export function createDistantSculptures() {
   const gridX = smoothstep(float(0.92), float(0.99), p.x.mul(21).fract())
   const gridY = smoothstep(float(0.92), float(0.99), p.y.mul(21).fract())
   const gridZ = smoothstep(float(0.94), float(0.99), p.z.mul(21).fract())
-  scanMaterial.colorNode = mix(color('#007DB7'), color('#20E3D0'), band.mul(0.5).add(0.5))
+  scanMaterial.colorNode = mix(color('#184ED3'), color('#78C5FF'), band.mul(0.5).add(0.5))
   scanMaterial.opacityNode = region.mul(gridX.max(gridY).max(gridZ)).mul(0.65)
   scanMaterial.positionNode = p.add(vec3(band.mul(region).mul(0.02), 0, region.mul(0.009)))
   // Register the material before loading, so the music shader includes the scan.
   const david = new THREE.Mesh(new THREE.BufferGeometry(), brokenPlaster)
   david.position.set(-2.5, 5.8, -17)
-  david.scale.setScalar(13.5)
+  david.scale.setScalar(9.45)
   david.rotation.set(0.06, 0.48, 0.65)
   const scan = new THREE.Mesh(new THREE.BufferGeometry(), scanMaterial)
   david.add(scan)
-  const dustMaterial = new THREE.PointsMaterial({ color: '#12BECD', size: 0.035, transparent: true, opacity: 0.55, depthWrite: false })
+  const dustMaterial = new THREE.PointsMaterial({ color: '#416BD3', size: 0.035, transparent: true, opacity: 0.55, depthWrite: false })
   const dust = new THREE.Points(new THREE.BufferGeometry(), dustMaterial)
   david.add(dust)
   const angel = new THREE.Mesh(new THREE.BufferGeometry(), plaster)
@@ -49,7 +50,7 @@ export function createDistantSculptures() {
   group.add(david, angel)
   let disposed = false
   function load(name: string, sculpture: THREE.Mesh) {
-    new GLTFLoader().load(`/models/${name}.glb`, gltf => {
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(`/models/${name}.glb`, gltf => {
       if (disposed) {
         gltf.scene.traverse(object => {
           if (object instanceof THREE.Mesh) {
@@ -68,15 +69,15 @@ export function createDistantSculptures() {
         object.geometry.dispose()
         for (const material of Array.isArray(object.material) ? object.material : [object.material]) material.dispose()
       })
-      const geometry = mergeGeometries(parts)
-      parts.forEach(part => part.dispose())
+      const geometry = parts.length === 1 ? parts[0] : mergeGeometries(parts)
+      if (parts.length > 1) parts.forEach(part => part.dispose())
       if (!geometry) return
       sculpture.geometry.dispose()
       sculpture.geometry = geometry
       geometry.computeBoundingSphere()
       if (name === 'david') {
         scan.geometry.dispose()
-        scan.geometry = geometry.clone()
+        scan.geometry = geometry
         const points: number[] = []
         const vertices = geometry.getAttribute('position')
         for (let i = 0; i < vertices.count; i += 83) {
@@ -88,7 +89,9 @@ export function createDistantSculptures() {
         dust.geometry = new THREE.BufferGeometry()
         dust.geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3))
       }
+      onReady()
     }, undefined, error => {
+      if (!disposed) onReady()
       if (!disposed) console.error(`[Sculpture] ${name} could not load`, error)
     })
   }

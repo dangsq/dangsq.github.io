@@ -4,8 +4,8 @@ import { color, float, mix, normalWorld, positionWorld, smoothstep, uniform, vec
 /** One shared, slowly changing score keeps the entire scene visually coherent. */
 export function createMusicShader(scene: THREE.Scene) {
   const time = uniform(0), amount = uniform(0)
-  const tint = uniform(new THREE.Color('#40DDED'))
-  const ink = uniform(new THREE.Color('#006CCA'))
+  const tint = uniform(new THREE.Color('#81A0F4'))
+  const ink = uniform(new THREE.Color('#1945CE'))
   const grid = uniform(0), pearl = uniform(0), negative = uniform(0)
   const scale = uniform(2.2), direction = uniform(0.5)
   const p = positionWorld
@@ -39,8 +39,8 @@ export function createMusicShader(scene: THREE.Scene) {
   })
 
   const palettes = [
-    ['#34E7D0', '#006CCB'], ['#75C5FF', '#2856C7'],
-    ['#B2ABFF', '#236CBC'], ['#A2F9EB', '#008AA9'],
+    ['#93B2FE', '#1644BE'], ['#8EB5FF', '#2856C7'],
+    ['#B2ABFF', '#236CBC'], ['#D0CAFF', '#1847D4'],
   ]
   const modes = [
     { grid: 0.1, pearl: 0.9, negative: 0 },

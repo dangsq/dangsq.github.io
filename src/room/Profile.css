@@ -1,0 +1,44 @@
+.bio-sheet {
+  position: fixed; margin: auto; border: 0; padding: 0;
+  color: var(--ink); background: #f8fbff; overscroll-behavior: contain;
+  width: min(980px, 93vw); max-width: none; max-height: 92dvh;
+  box-shadow: 0 32px 140px #10304b26; font-size: 14px; line-height: 1.7;
+}
+.bio-sheet::backdrop { background: #17356259; backdrop-filter: blur(14px); }
+.bio-sheet article { padding: 0 clamp(24px, 4vw, 64px) clamp(32px, 5vw, 65px); }
+.bio-sheet header, .bio-email { display: flex; align-items: center; gap: 12px; }
+.bio-sheet header {
+  position: sticky; top: 0; min-height: 78px; margin-bottom: 34px; z-index: 1;
+  font: italic 23px var(--serif); border-bottom: 1px solid #183b5a32; background: #f8fbff;
+}
+.bio-sheet header span { margin-right: auto; }
+.bio-sheet button { min-height: 42px; min-width: 40px; font: 13px 'Helvetica Neue', sans-serif; }
+.bio-sheet button[aria-pressed="true"] { color: var(--ocean); font-weight: 600; }
+.bio-sheet .bio-close { font-size: 28px; }
+.bio-sheet h2 { font: 400 clamp(36px, 4vw, 60px)/1.15 var(--serif); letter-spacing: -.045em; }
+.bio-sheet h2 i { color: var(--ocean); font-size: .65em; letter-spacing: -.03em; margin-left: .5em; white-space: nowrap; }
+.bio-sheet strong { display: block; font-weight: 500; margin: 12px 0 16px; }
+.bio-sheet h3 { font: 500 20px var(--serif); margin: 26px 0 10px; }
+.bio-layout { display: grid; grid-template-columns: minmax(0, 1fr) 1.8fr; gap: 6%; }
+.bio-photo { width: 100%; height: auto; display: block; margin-bottom: 16px; }
+.bio-layout > div p { font: italic 18px/1.5 var(--serif); color: #4e657d; }
+.bio-sheet ol { list-style: none; margin: 26px 0; }
+.bio-sheet ol li { display: grid; grid-template-columns: 125px 1fr; gap: 15px; border-block-start: 1px solid #183b5a24; padding: 10px 0; line-height: 1.5; }
+.bio-sheet time { padding-top: 3px; font-size: 11px; color: var(--ocean); }
+.bio-sheet ul { margin: 8px 0 24px 1.25em; }
+.bio-sheet a { display: inline-block; color: var(--ocean); border-bottom: 1px solid; }
+.bio-sheet a:hover { color: var(--ink); }
+.bio-sheet.contact { width: min(590px, 92vw); }
+.bio-sheet.contact p { color: #526882; font-size: 13px; }
+.bio-sheet.contact h2 + p { margin: 20px 0 24px; color: var(--ink); font-size: 15px; }
+.bio-email { justify-content: space-between; flex-wrap: wrap; gap: 4px; margin-bottom: 36px; }
+.bio-email a { font: italic clamp(23px, 4vw, 32px) var(--serif); }
+@media (max-width: 740px) {
+  .bio-sheet header { min-height: 60px; margin-bottom: 24px; font-size: 20px; gap: 6px; }
+  .bio-sheet .bio-close { min-width: 31px; }
+  .bio-layout { display: flex; flex-direction: column; gap: 22px; }
+  .bio-layout > div { display: flex; gap: 16px; align-items: center; }
+  .bio-layout > div p { font-size: 16px; }
+  .bio-photo { width: 34%; margin: 0; }
+  .bio-sheet ol li { grid-template-columns: 1fr; gap: 4px; }
+}

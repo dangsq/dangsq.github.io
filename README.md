@@ -1,39 +1,31 @@
 # Dangs — Personal Website
 
-A maximalist scrapbook / zine personal site — papers, projects and doodles all taped onto a living sticker-bomb background.
-
-## Tech Stack
-
-- **React 18** — UI framework
-- **TypeScript** — Type safety
-- **Vite** — Build tool
-- **Framer Motion** — Scroll reveals & hover animations
-- Hand-drawn fonts (Caveat, Permanent Marker, Special Elite, Gochi Hand) + a custom kawaii SVG icon library
+Shengqi Dang’s interactive studio, project gallery and illustrated research catalogue. Built with React, TypeScript, Vite and Three.js.
 
 ## Development
 
 ```bash
-npm install        # Install dependencies
-npm run dev        # Start dev server (port 3000)
-npm run build      # Build for production
+npm ci
+npm run dev                    # http://127.0.0.1:3000/
+node --test scripts/tests/*.test.mjs
+npm run build                  # refresh publications and build dist/
 ```
 
-## Deployment
+For an offline build using the saved papers, run `npx tsc -b` followed by `npx vite build`.
 
-```bash
-npm run build      # Build into dist/
-# then push dist/ contents to the main branch → GitHub Pages
-```
+## Editing the site
 
-## Structure
+- The studio opens at `/`. Drag to orbit, press H to hide the overlay and Escape to restore it. The book, laptop and speaker open research, open projects and toggle music.
+- `src/room/sceneView.ts` sets the initial view and handles rendering. Fallback frames in `public/studio` show the same scene before the renderer is ready. [Model credits](public/models/ATTRIBUTION.md).
+- `src/data/content.ts` holds the profile and project data. Project covers and addresses such as `#works/n-plus-one` live in `ProjectArtwork.tsx` and `Collection.tsx`.
+- `src/data/researchGallery.json` matches publication title prefixes to permanent links such as `#papers/gazeme`. Add the authors’ preview, figures and captions here and update [figure credits](public/research/ATTRIBUTION.md). New publications remain readable before figures are added.
+- The optional original soundtrack is in `public/music`. To regenerate it locally, run `python3 scripts/render_studio_music.py` with NumPy, SciPy and FFmpeg installed. The site build uses the checked-in MP3.
 
-- `src/data/content.ts` — profile, publications, projects data
-- `src/components/Scrapbook.tsx` — the scrollable spreads (cover, about, publications, projects, contact)
-- `src/components/ScrapField.tsx` — dense tiled sticker-bomb background
-- `src/components/Decorations.tsx` — kawaii SVG icon & material library (stickers, washi tape, stamps…)
-- `src/App.tsx` / `src/App.css` — entry & styles
-- `docs` branch — Source code (develop here)
-- `main` branch — Built output (auto-deployed to GitHub Pages)
+## Publication sync and deployment
+
+`npm run fetch-papers` updates `src/data/publications.json` from Semantic Scholar and DBLP. Reviewed bilingual summaries in `src/data/paperSummaries.json` are maintained separately. The research directory shows the last update and each source’s status.
+
+GitHub Actions builds the `room` source branch on push, manual dispatch, and Mondays at 03:00 UTC. It reads the previous published cache, runs tests, and publishes the build and updated cache to `main` for GitHub Pages. If both sources fail, the scheduled build leaves the deployed site intact.
 
 ## Credits
 

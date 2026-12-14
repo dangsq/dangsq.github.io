@@ -14,3 +14,5 @@ Both scans are provided by Statens Museum for Kunst (SMK), Copenhagen, and relea
 
 Local adaptations: mesh simplification, smooth normals, centered normalized geometry, GLB conversion, and procedural plaster shading. The composition changes scale and orientation.
 License: https://creativecommons.org/publicdomain/zero/1.0/
+
+David uses lossless meshopt compression and reordered vertices. Positions, normals and all 140,000 triangles are preserved.

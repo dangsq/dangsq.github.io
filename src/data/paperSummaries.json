@@ -68,5 +68,15 @@
     "en": "CineAssist connects narrative intentions with cinematic controls through a design space, an interactive editor, and a multi-agent workflow. A preference learner adapts recommendations as creators refine their video clips.",
     "zh": "CineAssist 通过电影语言设计空间、交互编辑器与多智能体工作流，将叙事意图转化为可执行的镜头控制；偏好学习模块随创作者的调整提供个性化建议。",
     "source": "https://arxiv.org/abs/2611.07377"
+  },
+  "emorama3dahumanannotateddatasetforaffectiveperceptionin3denvironments": {
+    "en": "A dataset of 159 editable 3D scenes and 186 panoramas, rated by 22 people in immersive VR. It captures emotional responses through valence, arousal, dominance, and eight emotion categories, and benchmarks visual models on predicting those responses.",
+    "zh": "收集 159 个可编辑 3D 场景与 186 张全景图，由 22 名参与者在沉浸式 VR 中标注效价、唤醒度、支配感及八类情绪，并评估视觉模型预测空间情感体验的能力。",
+    "source": "https://arxiv.org/abs/2611.41312"
+  },
+  "fromseeingtorememberingbraininformedagentictexttovideogenerationforenhancingmemorability": {
+    "en": "MemCrafter estimates brain-region responses to predict how memorable a video will be, then uses sensitivity-aware feedback to iteratively refine generation prompts. Experiments improve predicted memorability while retaining meaning and visual quality.",
+    "zh": "MemCrafter 从估计的脑区响应构建视频可记忆性信号，再通过感知敏感性的反馈引导智能体迭代优化提示词，在保留语义与视觉质量的同时提升预测可记忆性。",
+    "source": "https://arxiv.org/abs/2611.15107"
   }
 }

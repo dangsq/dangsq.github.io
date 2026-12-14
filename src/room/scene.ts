@@ -12,15 +12,14 @@ export type RoomHandle = {
   lampLight: THREE.PointLight
   sunLight: THREE.DirectionalLight
   posterWall: PosterWallHandle
-  /* 常驻 2D 标签锚点：书排（论文）/ 笔记本（设计），投影到屏幕后放置贴纸标签 */
-  tagAnchors: Record<string, THREE.Object3D>
-  setSpeakerPlaying: (on: boolean) => void
+  sculpture: THREE.Group
+  setSpeakerPlaying: (clock: (() => number) | null) => void
   tick: (t: number) => void
   setNight: (on: boolean) => void
   dispose: () => void
 }
 
-const C = { bg: '#A1F7EB' }
+const C = { bg: '#DCEBFF', blue: '#184ED3', enamel: '#3564E6', periwinkle: '#91ACF9', porcelain: '#F4F7FF' }
 
 /* ── 午后阳光：从左墙窗外斜射入房（中性暖白，避免整体泡黄）── */
 function makeSun() {
@@ -28,7 +27,7 @@ function makeSun() {
   sun.position.set(-8, 5, 3.5)
   sun.target.position.set(1.5, 0, -0.5)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.mapSize.set(1024, 1024)
   sun.shadow.camera.left = -9
   sun.shadow.camera.right = 9
   sun.shadow.camera.top = 9
@@ -39,7 +38,7 @@ function makeSun() {
   return sun
 }
 
-export function buildRoom(): RoomHandle {
+export function buildRoom(onModelReady: () => void): RoomHandle {
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(C.bg)
 
@@ -51,16 +50,14 @@ export function buildRoom(): RoomHandle {
   sun.intensity = 2.0
   const lampLight = new THREE.PointLight(0xF5FAFF, 5, 13, 2.0)
   lampLight.position.set(0, 5.6, -2.5)
-  lampLight.castShadow = true
-  lampLight.shadow.mapSize.set(1024, 1024)
-  lampLight.shadow.bias = -0.005
+  // The overhead point light is fill only. Casting six additional maps is expensive.
   scene.add(ambient, hemi, sun, sun.target, lampLight)
 
   const foldedSpace = createFoldedSpace()
   scene.add(foldedSpace.group)
   const dreamObjects = createDreamObjects()
   scene.add(dreamObjects.group)
-  const distantSculptures = createDistantSculptures()
+  const distantSculptures = createDistantSculptures(onModelReady)
   scene.add(distantSculptures.group)
 
   // 哑光墙贴：保留原本的爱心图案，但不发光。
@@ -72,9 +69,9 @@ export function buildRoom(): RoomHandle {
   heartShape.bezierCurveTo(0.46, 0.08, 0.2, -0.1, 0, -0.34)
   const heartStickerGeometry = new THREE.ShapeGeometry(heartShape)
   for (const [x, y, scale, tilt, tint] of [
-    [-1.7, 2.8, 0.46, -0.15, '#007CBE'],
-    [-2.15, 3.3, 0.28, 0.23, '#00CBB0'],
-    [1.48, 3.56, 0.43, 0.17, '#00A9BF'],
+    [-2.78, 3.05, 0.44, -0.15, C.blue],
+    [-2.42, 3.19, 0.28, 0.23, C.enamel],
+    [0.65, 2.12, 0.32, 0.17, C.blue],
   ] as const) {
     const sticker = new THREE.Mesh(heartStickerGeometry, new THREE.MeshBasicNodeMaterial({
       color: tint, side: THREE.DoubleSide,
@@ -104,13 +101,13 @@ export function buildRoom(): RoomHandle {
   addOutline(hsBoard, 0.008)
   const hsBracketGeo = new THREE.BoxGeometry(0.05, 0.05, 0.22)
   for (const bx of [-0.42, 0.42]) {
-    const bracket = new THREE.Mesh(hsBracketGeo, toonMat('#75C7C3'))
+    const bracket = new THREE.Mesh(hsBracketGeo, toonMat(C.enamel))
     bracket.position.set(bx, -0.09, -0.03)
     bracket.rotation.z = 0.5
     hangShelf.add(bracket)
   }
   // 迷你盆栽 + 小相框 + 小星星
-  const miniPot = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.09, 12), toonMat('#75C7C3'))
+  const miniPot = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.09, 12), toonMat(C.enamel))
   miniPot.position.set(-0.32, 0.075, 0)
   const miniPlant = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), toonMat('#4ED492'))
   miniPlant.scale.set(1, 1.25, 1)
@@ -139,7 +136,7 @@ export function buildRoom(): RoomHandle {
 
   // 拍立得照片串（右墙，床上方）：木夹 + 三张 pastel 拍立得
   const picColors = ['#FFD9EF', '#CFEBF5', '#FFF3A0']
-  const clipColors = ['#75C7C3', '#57C1F0', '#B4CDA2']
+  const clipColors = [C.enamel, '#57C1F0', '#B4CDA2']
   const picZ = [-2.65, -3.35, -4.05]
   picZ.forEach((pz, i) => {
     const u = i / 2
@@ -168,17 +165,14 @@ export function buildRoom(): RoomHandle {
   })
 
   // 彩灯闪烁 + 向日葵随风摇晃
-  let lastScreenT = 0
-  let musicPlaying = false
-  let danceStartedAt = 0
+  let lastScreenT = -1
+  let musicClock: (() => number) | null = null
   const tick = (t: number) => {
+    const musicPlaying = !!musicClock
     musicShader.tick(t, musicPlaying)
     foldedSpace.tick(t, musicPlaying)
     setDreamMaterialTime(t)
     distantSculptures.tick(t)
-    // The paw trail dissolves into open space beyond the foreground island.
-    const handPosition = handTarget.set(8.5, 7.6, -20)
-    dreamObjects.setDestination(foreground.worldToLocal(handPosition))
     dreamObjects.tick(t)
     // The room never quite settles: familiar objects drift on different cycles.
     const drift = musicPlaying ? 1.45 : 1
@@ -224,10 +218,10 @@ export function buildRoom(): RoomHandle {
     mikuPoster.group.rotation.z = Math.sin(t * 0.32 + 1.7) * 0.035
     sfSway.rotation.z = Math.sin(t * 0.9) * 0.045
     sfSway.rotation.x = Math.cos(t * 0.7) * 0.03
-    if (musicPlaying) {
-      const elapsed = performance.now() / 1000 - danceStartedAt
+    if (musicClock) {
+      const elapsed = musicClock()
       const phase = (elapsed / MUSIC_BEAT_SECONDS) * Math.PI * 2
-      const section = Math.floor(elapsed / (MUSIC_BAR_SECONDS * 4)) % 4
+      const section = Math.floor(elapsed / (MUSIC_BAR_SECONDS * 8)) % 4
       const palette = musicPalettes[section]
       const pulse = Math.pow(Math.max(0, Math.cos(phase)), 6)
       ;(scene.background as THREE.Color).lerp(palette.bg, 0.035)
@@ -288,10 +282,7 @@ export function buildRoom(): RoomHandle {
     })
   }
 
-  /* ── 地毯：双层圆叠出描边感 ── */
-
-
-  /* ── Y2K 书桌：白桌板 + 粉前裙板 + 四条白圆腿 ── */
+  /* ── 书桌与蓝白格纹桌布 ── */
   const desk = new THREE.Group()
 
   const top = new THREE.Mesh(rbox(3.4, 0.1, 1.7, 0.045), new THREE.MeshBasicNodeMaterial({ color: '#EAF3F7' }))
@@ -300,15 +291,15 @@ export function buildRoom(): RoomHandle {
   top.receiveShadow = true
   addOutline(top, 0.014)
 
-  // 粉色前裙板（镜头方向一面）——灰樱粉，亮粉只留给小物件
+  // 前裙板
   const apron = new THREE.Mesh(rbox(3.2, 0.16, 0.07, 0.03), toonMat('#C8DCE9'))
   apron.position.set(0, 0.94, 0.8)
   apron.castShadow = true
   addOutline(apron, 0.008)
 
-  // 四条白色圆腿
+  // 四条蓝色圆腿
   const legGeo = new THREE.CylinderGeometry(0.055, 0.05, 0.95, 14)
-  const legMat = toonMat('#D6E5EB')
+  const legMat = toonMat(C.blue)
   const legs: THREE.Mesh[] = []
   for (const [x, z] of [[-1.55, -0.72], [1.55, -0.72], [-1.55, 0.72], [1.55, 0.72]]) {
     const leg = new THREE.Mesh(legGeo, legMat)
@@ -325,12 +316,12 @@ export function buildRoom(): RoomHandle {
   /* ── 格子布顶面与三面垂边；顶面随缓慢的波浪变形 ── */
   const drawGingham = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
     const cell = 32
-    ctx.fillStyle = '#F4FFFB'
+    ctx.fillStyle = C.porcelain
     ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = 'rgba(0, 181, 175, 0.31)'
+    ctx.fillStyle = 'rgba(24, 78, 211, 0.54)'
     for (let x = 0; x < w; x += cell) ctx.fillRect(x, 0, cell / 2, h)
     for (let y = 0; y < h; y += cell) ctx.fillRect(0, y, w, cell / 2)
-    ctx.fillStyle = 'rgba(0, 133, 160, 0.21)'
+    ctx.fillStyle = 'rgba(17, 59, 194, 0.58)'
     for (let y = 0; y < h; y += cell) {
       for (let x = 0; x < w; x += cell) ctx.fillRect(x, y, cell / 2, cell / 2)
     }
@@ -358,8 +349,8 @@ export function buildRoom(): RoomHandle {
     const c = clothSkirtCv.getContext('2d')!
     drawGingham(c, 128, 64)
     const cell = 32
-    // 粉色滚边一条
-    c.fillStyle = '#03B9CA'
+    // 蓝色滚边
+    c.fillStyle = C.blue
     c.fillRect(0, 40, 128, 4)
     // 底部扇贝镂空
     c.globalCompositeOperation = 'destination-out'
@@ -393,16 +384,16 @@ export function buildRoom(): RoomHandle {
   skirtR.position.x = 1.735
   scene.add(skirtF, skirtL, skirtR)
 
-  /* ── Y2K 椅子：奶油白 + 粉坐垫，半拉开 ── */
-  const chairMat = createAnomalousMaterial('#E5EFF1')
+  /* ── 蓝色座椅 ── */
+  const chairMat = createAnomalousMaterial(C.enamel)
   const chair = new THREE.Group()
   const seat = new THREE.Mesh(rbox(0.5, 0.05, 0.48, 0.024), chairMat)
   seat.position.y = 0.46
   seat.castShadow = true
   seat.receiveShadow = true
   addOutline(seat, 0.012)
-  // 粉色软坐垫
-  const cushion = new THREE.Mesh(rbox(0.44, 0.05, 0.42, 0.024), toonMat('#A9D5E4'))
+  // 软坐垫
+  const cushion = new THREE.Mesh(rbox(0.44, 0.05, 0.42, 0.024), toonMat(C.blue))
   cushion.position.y = 0.51
   cushion.castShadow = true
   addOutline(cushion, 0.01)
@@ -411,7 +402,7 @@ export function buildRoom(): RoomHandle {
   backrest.position.set(0, 0.82, -0.22)
   backrest.castShadow = true
   addOutline(backrest, 0.012)
-  const heartDeco = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.02), toonMat('#A8D7D1'))
+  const heartDeco = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.02), toonMat(C.blue))
   heartDeco.position.set(0, 0.82, -0.185)
   heartDeco.rotation.z = Math.PI / 4
   const cLegGeo = new THREE.CylinderGeometry(0.03, 0.028, 0.46, 10)
@@ -430,25 +421,25 @@ export function buildRoom(): RoomHandle {
   /* ── Y2K 大床（右后角，靠后墙，2.2×3.0）── */
   const bed = new THREE.Group()
   // 床架 + 床头板
-  const bedFrame = new THREE.Mesh(rbox(2.2, 0.24, 3.0, 0.07), createAnomalousMaterial('#E2ECEF'))
+  const bedFrame = new THREE.Mesh(rbox(2.2, 0.24, 3.0, 0.07), createAnomalousMaterial(C.enamel))
   bedFrame.position.set(0, 0.12, 0)
   bedFrame.castShadow = true
   bedFrame.receiveShadow = true
   addOutline(bedFrame, 0.012)
-  const headboard = new THREE.Mesh(rbox(2.2, 0.95, 0.1, 0.045), createAnomalousMaterial('#EAF3F0'))
+  const headboard = new THREE.Mesh(rbox(2.2, 0.95, 0.1, 0.045), createAnomalousMaterial(C.porcelain))
   headboard.position.set(0, 0.64, -1.55)
   headboard.castShadow = true
   addOutline(headboard, 0.012)
   // 床垫
-  const mattress = new THREE.Mesh(rbox(2.05, 0.18, 2.82, 0.07), toonMat('#FFEEF5'))
+  const mattress = new THREE.Mesh(rbox(2.05, 0.18, 2.82, 0.07), toonMat(C.porcelain))
   mattress.position.set(0, 0.33, 0)
   mattress.receiveShadow = true
   // 粉色被子（盖住床尾 2/3）——灰樱粉大色块，避免大面积高饱和
-  const blanket = new THREE.Mesh(rbox(2.1, 0.08, 2.1, 0.04), createAnomalousMaterial('#E9FFFB'))
+  const blanket = new THREE.Mesh(rbox(2.1, 0.08, 2.1, 0.04), createAnomalousMaterial('#9AB8FF'))
   blanket.position.set(0, 0.45, 0.45)
   blanket.castShadow = true
   addOutline(blanket, 0.01)
-  const blanketTrim = new THREE.Mesh(rbox(2.12, 0.035, 0.16, 0.015), toonMat('#8BBFC2'))
+  const blanketTrim = new THREE.Mesh(rbox(2.12, 0.035, 0.16, 0.015), toonMat(C.blue))
   blanketTrim.position.set(0, 0.48, -0.55)
   // 双枕头 + 爱心抱枕
   const pillow = new THREE.Mesh(rbox(0.9, 0.15, 0.5, 0.07), toonMat('#FFFDF8'))
@@ -457,7 +448,7 @@ export function buildRoom(): RoomHandle {
   addOutline(pillow, 0.01)
   const pillow2 = pillow.clone()
   pillow2.position.set(0.45, 0.48, -1.12)
-  const heartCushion = new THREE.Mesh(rbox(0.3, 0.3, 0.12, 0.05), toonMat('#A8D7D1'))
+  const heartCushion = new THREE.Mesh(rbox(0.3, 0.3, 0.12, 0.05), toonMat(C.blue))
   heartCushion.position.set(0.85, 0.52, -0.85)
   heartCushion.rotation.z = Math.PI / 4
   addOutline(heartCushion, 0.008)
@@ -468,7 +459,7 @@ export function buildRoom(): RoomHandle {
 
   /* ── 小书架（左墙，窗下方）── */
   const shelf = new THREE.Group()
-  const shelfWhite = createAnomalousMaterial('#EBF3F2')
+  const shelfWhite = createAnomalousMaterial(C.porcelain)
   // 侧板 ×2 + 背板 + 三层隔板
   for (const sx of [-1, 1]) {
     const side = new THREE.Mesh(rbox(0.05, 1.35, 0.36, 0.02), shelfWhite)
@@ -477,7 +468,7 @@ export function buildRoom(): RoomHandle {
     addOutline(side, 0.008)
     shelf.add(side)
   }
-  const shelfBack = new THREE.Mesh(rbox(1.1, 1.35, 0.04, 0.018), toonMat('#DDEAF2'))
+  const shelfBack = new THREE.Mesh(rbox(1.1, 1.35, 0.04, 0.018), toonMat(C.periwinkle))
   shelfBack.position.set(0, 0.675, -0.17)
   const shelfBoards = [0.08, 0.68, 1.28].map((y) => {
     const b = new THREE.Mesh(rbox(1.02, 0.045, 0.34, 0.02), shelfWhite)
@@ -490,7 +481,7 @@ export function buildRoom(): RoomHandle {
   shelf.add(shelfBack, ...shelfBoards)
 
   // 架上的彩色小书（两层，高矮错落 + 一本斜靠）
-  const shelfBookColors = ['#75C7C3', '#7EC8E3', '#FFD966', '#B8D9E2', '#A8EBC8', '#B8E0D4']
+  const shelfBookColors = [C.enamel, '#AAC5FF', '#FFD966', '#B8D9FE', C.blue, '#E7EEFF']
   const shelfBooks: THREE.Mesh[] = []
   let sbx = -0.42
   shelfBookColors.slice(0, 4).forEach((c, i) => {
@@ -514,7 +505,7 @@ export function buildRoom(): RoomHandle {
   shelf.add(...shelfBooks, leaning, smallStack)
 
   // 架顶小盆栽：粉盆 + 绿仙人掌
-  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.13, 14), toonMat('#75C7C3'))
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.13, 14), toonMat(C.enamel))
   pot.position.set(0.32, 1.37, 0)
   pot.castShadow = true
   addOutline(pot, 0.008)
@@ -528,7 +519,7 @@ export function buildRoom(): RoomHandle {
   cactusArm.position.set(0.39, 1.53, 0)
   cactusArm.rotation.z = -0.7
   // 小粉花在仙人掌顶
-  const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), toonMat('#75C7C3'))
+  const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), toonMat(C.enamel))
   bloom.position.set(0.32, 1.68, 0)
   shelf.add(pot, cactus, cactusArm, bloom)
 
@@ -577,7 +568,7 @@ export function buildRoom(): RoomHandle {
 
   /* ── 桌面右前：可点击的迷你音响 ── */
   const speaker = new THREE.Group()
-  const speakerBody = new THREE.Mesh(rbox(0.35, 0.46, 0.22, 0.045), toonMat('#4D8DA0'))
+  const speakerBody = new THREE.Mesh(rbox(0.35, 0.46, 0.22, 0.045), toonMat(C.blue))
   speakerBody.position.y = 0.23
   speakerBody.castShadow = true
   addOutline(speakerBody, 0.012)
@@ -585,7 +576,7 @@ export function buildRoom(): RoomHandle {
   speakerFace.position.set(0, 0.23, 0.119)
   const grille = new THREE.Mesh(new THREE.CircleGeometry(0.105, 32), toonMat('#4A3524'))
   grille.position.set(0, 0.27, 0.133)
-  const cone = new THREE.Mesh(new THREE.CircleGeometry(0.072, 32), toonMat('#89BECB'))
+  const cone = new THREE.Mesh(new THREE.CircleGeometry(0.072, 32), toonMat(C.periwinkle))
   cone.position.set(0, 0.27, 0.135)
   const center = new THREE.Mesh(new THREE.CircleGeometry(0.025, 24), toonMat('#FFF9F0'))
   center.position.set(0, 0.27, 0.137)
@@ -596,11 +587,11 @@ export function buildRoom(): RoomHandle {
   speaker.rotation.y = -0.22
   speaker.userData = { kind: 'speaker' }
   props.add(speaker)
-  const setSpeakerPlaying = (on: boolean) => {
-    musicPlaying = on
-    if (on) danceStartedAt = performance.now() / 1000
+  const setSpeakerPlaying = (clock: (() => number) | null) => {
+    musicClock = clock
+    const on = !!clock
     ;(speakerLed.material as THREE.MeshBasicNodeMaterial).color.set(on ? '#77E5A8' : '#9A93A6')
-    ;(cone.material as THREE.MeshToonNodeMaterial).color.set(on ? '#B9E631' : '#18B8D2')
+    ;(cone.material as THREE.MeshToonNodeMaterial).color.set(on ? '#F9B779' : C.periwinkle)
     musicMotes.forEach(({ mesh }) => { mesh.visible = on })
     if (!on) {
       musicGlowLeft.intensity = 0
@@ -617,7 +608,7 @@ export function buildRoom(): RoomHandle {
   }
 
   // 书：三本竖立书排（书脊朝镜头）+ 粉色书立 + 一本封面朝外斜靠墙的展示书
-  const bookColors = ['#5D91B2', '#8FD3F4', '#A8EBC8', '#B4CDA2']
+  const bookColors = [C.blue, C.periwinkle, C.enamel, '#E9BB89']
   const bookLabels = ['研究', '设计', '游戏', '我']
   const pagesMat = toonMat('#F7F2E6')
   const makeBook = (c: string) => {
@@ -644,13 +635,13 @@ export function buildRoom(): RoomHandle {
     book.userData = { kind: 'book', label: bookLabels[i], index: i }
     props.add(book)
   }
-  // 粉色 L 形书立（白菱形装饰），抵住书排右端
+  // L 形书立（白菱形装饰），抵住书排右端
   const bookend = new THREE.Group()
-  const bePlate = new THREE.Mesh(rbox(0.03, 0.56, 0.22, 0.012), toonMat('#75C7C3'))
+  const bePlate = new THREE.Mesh(rbox(0.03, 0.56, 0.22, 0.012), toonMat(C.enamel))
   bePlate.position.y = 0.28
   bePlate.castShadow = true
   addOutline(bePlate, 0.008)
-  const beFoot = new THREE.Mesh(rbox(0.17, 0.036, 0.22, 0.016), toonMat('#75C7C3'))
+  const beFoot = new THREE.Mesh(rbox(0.17, 0.036, 0.22, 0.016), toonMat(C.enamel))
   beFoot.position.set(0.085, 0.018, 0)
   addOutline(beFoot, 0.007)
   const beDiamond = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.02), toonMat('#FFF9F0'))
@@ -713,14 +704,14 @@ export function buildRoom(): RoomHandle {
   orgBody.castShadow = true
   addOutline(orgBody, 0.01)
   const orgDrawers = [0.08, -0.08].flatMap((y) => {
-    const face = new THREE.Mesh(rbox(0.38, 0.12, 0.02, 0.012), toonMat('#75C7C3'))
+    const face = new THREE.Mesh(rbox(0.38, 0.12, 0.02, 0.012), toonMat(C.enamel))
     face.position.set(0, y, 0.17)
     addOutline(face, 0.007)
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), toonMat('#75C7C3'))
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), toonMat(C.enamel))
     knob.position.set(0, y, 0.19)
     return [face, knob]
   })
-  const penCup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.043, 0.11, 14), toonMat('#75C7C3'))
+  const penCup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.043, 0.11, 14), toonMat(C.enamel))
   penCup.position.set(-0.1, 0.215, 0.03)
   penCup.castShadow = true
   addOutline(penCup, 0.007)
@@ -802,8 +793,8 @@ export function buildRoom(): RoomHandle {
   // 触控板
   const lapPad = new THREE.Mesh(rbox(0.17, 0.005, 0.085, 0.006), toonMat('#F1EBE0'))
   lapPad.position.set(0, 0.0135, 0.125)
-  // 铰链（粉色圆轴）
-  const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 12), toonMat('#75C7C3'))
+  // 铰链
+  const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 12), toonMat(C.enamel))
   hinge.rotation.z = Math.PI / 2
   hinge.position.set(0, 0.013, -0.174)
   // 屏幕组（绕铰链后仰 16°）
@@ -827,7 +818,7 @@ export function buildRoom(): RoomHandle {
   lapDisplay.position.set(0, 0.18, 0.012)
   // 机背发光小爱心 logo
   const lapLogo = new THREE.Group()
-  const lgMat = new THREE.MeshBasicNodeMaterial({ color: '#75C7C3' })
+  const lgMat = new THREE.MeshBasicNodeMaterial({ color: C.enamel })
   const lgL = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), lgMat); lgL.position.set(-0.013, 0.007, 0)
   const lgR = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), lgMat); lgR.position.set(0.013, 0.007, 0)
   const lgTip = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.038, 4), lgMat)
@@ -845,7 +836,7 @@ export function buildRoom(): RoomHandle {
 
   // ── 掌机：粉色充电底座上立放，屏幕正对镜头，动态小游戏 ──
   const hhDock = new THREE.Group()
-  const dockBase = new THREE.Mesh(rbox(0.46, 0.05, 0.17, 0.022), toonMat('#5D91B2'))
+  const dockBase = new THREE.Mesh(rbox(0.46, 0.05, 0.17, 0.022), toonMat(C.blue))
   dockBase.position.y = 0.025
   dockBase.castShadow = true
   addOutline(dockBase, 0.009)
@@ -854,10 +845,10 @@ export function buildRoom(): RoomHandle {
   dockBack.castShadow = true
   addOutline(dockBack, 0.009)
   const dockSideGeo = rbox(0.032, 0.27, 0.14, 0.016)
-  const dockSideL = new THREE.Mesh(dockSideGeo, toonMat('#DDEAF2')); dockSideL.position.set(-0.214, 0.175, 0.005)
-  const dockSideR = new THREE.Mesh(dockSideGeo, toonMat('#DDEAF2')); dockSideR.position.set(0.214, 0.175, 0.005)
+  const dockSideL = new THREE.Mesh(dockSideGeo, toonMat(C.periwinkle)); dockSideL.position.set(-0.214, 0.175, 0.005)
+  const dockSideR = new THREE.Mesh(dockSideGeo, toonMat(C.periwinkle)); dockSideR.position.set(0.214, 0.175, 0.005)
   addOutline(dockSideL, 0.007); addOutline(dockSideR, 0.007)
-  const dockLip = new THREE.Mesh(rbox(0.46, 0.05, 0.032, 0.014), toonMat('#5D91B2'))
+  const dockLip = new THREE.Mesh(rbox(0.46, 0.05, 0.032, 0.014), toonMat(C.blue))
   dockLip.position.set(0, 0.055, 0.075)
   hhDock.add(dockBase, dockBack, dockSideL, dockSideR, dockLip)
 
@@ -868,10 +859,10 @@ export function buildRoom(): RoomHandle {
   addOutline(hhBody, 0.008)
   // 握把（粉 / 天蓝）+ 底部圆头
   const hhGripGeo = rbox(0.05, 0.32, 0.042, 0.02)
-  const hhGripL = new THREE.Mesh(hhGripGeo, toonMat('#75C7C3')); hhGripL.position.set(-0.145, 0.155, 0)
+  const hhGripL = new THREE.Mesh(hhGripGeo, toonMat(C.enamel)); hhGripL.position.set(-0.145, 0.155, 0)
   const hhGripR = new THREE.Mesh(hhGripGeo, toonMat('#8FD3F4')); hhGripR.position.set(0.145, 0.155, 0)
   addOutline(hhGripL, 0.008); addOutline(hhGripR, 0.008)
-  const hhCapL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), toonMat('#75C7C3')); hhCapL.position.set(-0.145, 0.02, 0)
+  const hhCapL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), toonMat(C.enamel)); hhCapL.position.set(-0.145, 0.02, 0)
   const hhCapR = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), toonMat('#8FD3F4')); hhCapR.position.set(0.145, 0.02, 0)
   // 屏幕：深色边框 + 动态画面
   const hhBezel = new THREE.Mesh(rbox(0.2, 0.175, 0.012, 0.008), toonMat('#3A3644'))
@@ -889,7 +880,7 @@ export function buildRoom(): RoomHandle {
   const dpadH = new THREE.Mesh(rbox(0.042, 0.014, 0.012, 0.005), hhDark); dpadH.position.set(-0.062, 0.052, 0.019)
   const dpadV = new THREE.Mesh(rbox(0.014, 0.042, 0.012, 0.005), hhDark); dpadV.position.set(-0.062, 0.052, 0.019)
   const hhBtnGeo = new THREE.CylinderGeometry(0.014, 0.014, 0.012, 12)
-  const hhBtnA = new THREE.Mesh(hhBtnGeo, toonMat('#75C7C3')); hhBtnA.rotation.x = Math.PI / 2; hhBtnA.position.set(0.052, 0.062, 0.019)
+  const hhBtnA = new THREE.Mesh(hhBtnGeo, toonMat(C.enamel)); hhBtnA.rotation.x = Math.PI / 2; hhBtnA.position.set(0.052, 0.062, 0.019)
   const hhBtnB = new THREE.Mesh(hhBtnGeo, toonMat('#A8EBC8')); hhBtnB.rotation.x = Math.PI / 2; hhBtnB.position.set(0.088, 0.03, 0.019)
   const pillGeo = rbox(0.026, 0.009, 0.01, 0.004)
   const pillL = new THREE.Mesh(pillGeo, toonMat('#D9D2C4')); pillL.position.set(-0.026, 0.014, 0.019)
@@ -958,7 +949,7 @@ export function buildRoom(): RoomHandle {
     const bob = Math.round(Math.sin(t * 1.6) * 2)
     const sBlink = (t % 3.6) > 3.4
     const sy = 62 + bob
-    c.fillStyle = '#75C7C3'
+    c.fillStyle = C.enamel
     c.fillRect(50, sy, 28, 3); c.fillRect(47, sy + 3, 34, 6); c.fillRect(45, sy + 9, 38, 5)
     c.fillStyle = '#FFA5CE'; c.fillRect(50, sy, 6, 2)
     if (sBlink) {
@@ -992,7 +983,7 @@ export function buildRoom(): RoomHandle {
     const bx = 14, baseY = 54
     const bh = sq ? 7 : 10, bw = sq ? 15 : 12
     const by = baseY - Math.round(jump * 22) - bh
-    c.fillStyle = '#75C7C3'
+    c.fillStyle = C.enamel
     c.fillRect(bx + (sq ? 0 : 2), by, bw, bh)
     c.fillRect(bx + (sq ? 1 : 1), by - 2, bw - (sq ? 2 : 3), 2)
     c.fillStyle = '#FFA5CE'; c.fillRect(bx + 2, by, 3, 2)
@@ -1009,17 +1000,17 @@ export function buildRoom(): RoomHandle {
 
   // 五斗柜：左墙窗下，白柜体 + 粉顶板 + 四抽屉 + 顶部小摆件
   const dresser = new THREE.Group()
-  const drBody = new THREE.Mesh(rbox(1.3, 1.05, 0.56, 0.05), createAnomalousMaterial('#E4EFF0'))
+  const drBody = new THREE.Mesh(rbox(1.3, 1.05, 0.56, 0.05), createAnomalousMaterial(C.porcelain))
   drBody.position.y = 0.545
   drBody.castShadow = true
   addOutline(drBody, 0.011)
-  const drTop = new THREE.Mesh(rbox(1.38, 0.05, 0.62, 0.022), toonMat('#75C7C3'))
+  const drTop = new THREE.Mesh(rbox(1.38, 0.05, 0.62, 0.022), toonMat(C.enamel))
   drTop.position.y = 1.095
   drTop.castShadow = true
   addOutline(drTop, 0.009)
   dresser.add(drBody, drTop)
   // 两列 × 两行抽屉：pastel 粉面 + 白色心形把手（两球+倒锥）
-  const drawerMats = ['#FFD6EA', '#FFC7E0', '#C9E3FA', '#D9F3E5']
+  const drawerMats = [C.blue, C.periwinkle, '#CEDFFF', C.enamel]
   for (let dr = 0; dr < 2; dr++) {
     for (let dc = 0; dc < 2; dc++) {
       const dx = -0.3 + dc * 0.6
@@ -1049,7 +1040,7 @@ export function buildRoom(): RoomHandle {
   drStar.rotation.z = 0.12
   addOutline(drStar, 0.008)
   const drFrame = new THREE.Group()
-  const drFrameOuter = new THREE.Mesh(rbox(0.24, 0.3, 0.025, 0.012), toonMat('#75C7C3'))
+  const drFrameOuter = new THREE.Mesh(rbox(0.24, 0.3, 0.025, 0.012), toonMat(C.enamel))
   addOutline(drFrameOuter, 0.008)
   const drFrameMat = new THREE.Mesh(rbox(0.18, 0.24, 0.02, 0.008), toonMat('#FFF9F0'))
   drFrameMat.position.z = 0.005
@@ -1076,18 +1067,18 @@ export function buildRoom(): RoomHandle {
 
   /* ── 桌左侧地板：粉色豆袋懒人沙发 + 黄色星星靠枕 ── */
   const beanbag = new THREE.Group()
-  const bbMain = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 18), toonMat('#A8D7D1'))
+  const bbMain = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 18), toonMat(C.blue))
   bbMain.scale.set(1, 0.62, 1)
   bbMain.position.y = 0.36
   bbMain.castShadow = true
   bbMain.receiveShadow = true
   addOutline(bbMain, 0.016)
-  const bbTop = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 16), toonMat('#C8E8DF'))
+  const bbTop = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 16), toonMat(C.enamel))
   bbTop.scale.set(1, 0.55, 1)
   bbTop.position.set(0.06, 0.62, -0.04)
   bbTop.castShadow = true
   addOutline(bbTop, 0.013)
-  const bbSeam = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.018, 8, 28), toonMat('#8BBFC2'))
+  const bbSeam = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.018, 8, 28), toonMat(C.blue))
   bbSeam.rotation.x = Math.PI / 2
   bbSeam.scale.set(1, 0.62, 1)
   bbSeam.position.y = 0.37
@@ -1131,20 +1122,20 @@ export function buildRoom(): RoomHandle {
       c.lineTo(32 + Math.cos(a) * 28, 32 + Math.sin(a) * 28)
       c.stroke()
     }
-    c.fillStyle = '#75C7C3'
+    c.fillStyle = C.enamel
     c.fillRect(30, 6, 3, 3); c.fillRect(34, 6, 3, 3); c.fillRect(29, 9, 9, 3); c.fillRect(31, 12, 5, 3)
     c.strokeStyle = '#4A3524'
     c.lineWidth = 4
     c.beginPath(); c.moveTo(32, 32); c.lineTo(22, 23); c.stroke()
     c.lineWidth = 3
     c.beginPath(); c.moveTo(32, 32); c.lineTo(44, 18); c.stroke()
-    c.fillStyle = '#75C7C3'
+    c.fillStyle = C.enamel
     c.beginPath(); c.arc(32, 32, 3.5, 0, Math.PI * 2); c.fill()
   }
   const clkTex = new THREE.CanvasTexture(clkCv)
   clkTex.colorSpace = THREE.SRGBColorSpace
   const clock = new THREE.Group()
-  const clkBody = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.03, 24), toonMat('#75C7C3'))
+  const clkBody = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.03, 24), toonMat(C.enamel))
   clkBody.rotation.x = Math.PI / 2
   clkBody.castShadow = true
   addOutline(clkBody, 0.008)
@@ -1295,7 +1286,7 @@ export function buildRoom(): RoomHandle {
 
   // 脖子上的粉色蝴蝶结
   const bow = new THREE.Group()
-  const bowMat = toonMat('#75C7C3')
+  const bowMat = toonMat(C.enamel)
   const wingL = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), bowMat)
   wingL.scale.set(1.3, 0.8, 0.55)
   wingL.position.set(-0.032, 0, 0)
@@ -1304,7 +1295,7 @@ export function buildRoom(): RoomHandle {
   wingR.scale.set(1.3, 0.8, 0.55)
   wingR.position.set(0.032, 0, 0)
   wingR.rotation.z = -0.35
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), toonMat('#75C7C3'))
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), toonMat(C.enamel))
   bow.add(wingL, wingR, knot)
   bow.position.set(0, 0.235, 0.07)
   bow.rotation.x = -0.25
@@ -1343,7 +1334,7 @@ export function buildRoom(): RoomHandle {
   sSparkL.position.set(-0.031, 0.105, 0.098)
   const sSparkR = sSparkL.clone(); sSparkR.position.set(0.039, 0.105, 0.098)
   // 腮红 + 微笑
-  const blushMat = toonMat('#75C7C3')
+  const blushMat = toonMat(C.enamel)
   const blushL = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.012, 0.008), blushMat)
   blushL.position.set(-0.058, 0.075, 0.082)
   const blushR = blushL.clone(); blushR.position.set(0.058, 0.075, 0.082)
@@ -1375,7 +1366,7 @@ export function buildRoom(): RoomHandle {
   // 向日葵玩具：粉盆 + 绿茎 + 微笑大花盘（茎+花头单独成组用于摇晃，盆保持直立）
   const sunflower = new THREE.Group()
   const sfSway = new THREE.Group()
-  const sfPot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.11, 14), toonMat('#75C7C3'))
+  const sfPot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.11, 14), toonMat(C.enamel))
   sfPot.position.y = 0.055
   sfPot.castShadow = true
   addOutline(sfPot, 0.008)
@@ -1471,7 +1462,7 @@ export function buildRoom(): RoomHandle {
   const bnEyeR = new THREE.Mesh(plushEyeGeo, noseMat); bnEyeR.position.set(0.035, 0.02, 0.082)
   const bnSpkL = new THREE.Mesh(plushSparkGeo, sparkleMat); bnSpkL.position.set(-0.031, 0.025, 0.092)
   const bnSpkR = new THREE.Mesh(plushSparkGeo, sparkleMat); bnSpkR.position.set(0.039, 0.025, 0.092)
-  const bnNose = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), toonMat('#5D91B2'))
+  const bnNose = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), toonMat(C.blue))
   bnNose.scale.set(1.2, 0.8, 0.6)
   bnNose.position.set(0, -0.008, 0.088)
   const bnSmile = new THREE.Mesh(plushSmileGeo, noseMat)
@@ -1558,7 +1549,7 @@ export function buildRoom(): RoomHandle {
   const cEyeR = new THREE.Mesh(plushEyeGeo, noseMat); cEyeR.position.set(0.037, 0.02, 0.086)
   const cSpkL = new THREE.Mesh(plushSparkGeo, sparkleMat); cSpkL.position.set(-0.033, 0.025, 0.096)
   const cSpkR = new THREE.Mesh(plushSparkGeo, sparkleMat); cSpkR.position.set(0.041, 0.025, 0.096)
-  const cNose = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), toonMat('#5D91B2'))
+  const cNose = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), toonMat(C.blue))
   cNose.scale.set(1.3, 0.8, 0.6)
   cNose.position.set(0, 0.0, 0.094)
   const cW1 = new THREE.Mesh(plushSmileGeo, noseMat)
@@ -1799,13 +1790,13 @@ export function buildRoom(): RoomHandle {
 
   /* ── 夜模式 ── */
   const setNight = (on: boolean) => {
-    sun.intensity = on ? 0.02 : 2.0
+    sun.intensity = on ? 0.45 : 2.0
     // 冷紫环境光打底（夜空反光），暖光源做主角——冷暖对比代替一片粉雾
     ambient.intensity = on ? 0.68 : 0.78
     ambient.color.set(on ? 0xE9F1F5 : 0xF1F8F8)
     hemi.intensity = on ? 0.42 : 0.52
     hemi.color.set(on ? 0xE3F0F6 : 0xF3FAF8)
-    hemi.groundColor.set(on ? 0x45DCCD : 0xA5FFED)
+    hemi.groundColor.set(on ? 0x89A9F6 : 0xACC8FA)
     // 吸顶灯与霓虹只做氛围：过强会在设备旁桌布上打出光斑
     lampLight.intensity = on ? 4.5 : 4
     lampLight.color.set(0xF6FBFE)
@@ -1828,20 +1819,7 @@ export function buildRoom(): RoomHandle {
     })
   }
 
-  // Attach each entry to its object, including that object's animated transforms.
-  const anchorOn = (object: THREE.Object3D, offset: [number, number, number]) => {
-    const anchor = new THREE.Object3D()
-    anchor.position.set(...offset)
-    object.add(anchor)
-    return anchor
-  }
-  const firstBook = props.children.find(object => object.userData.kind === 'book') ?? displayBook
-  const papersAnchor = anchorOn(firstBook, [0, 0.63, 0])
-  const projectsAnchor = anchorOn(laptop, [0, 0.48, 0])
-  const musicAnchor = anchorOn(speaker, [0, 0.64, 0])
-
-  // Gather the intimate objects into a smaller foreground island. Anchors and
-  // animated props keep their local coordinates, so picking and drift stay aligned.
+  // Keep foreground animation and raycasting in the same local coordinates.
   const foreground = new THREE.Group()
   const horizon = new Set<THREE.Object3D>([foldedSpace.group, distantSculptures.group])
   for (const child of [...scene.children]) {
@@ -1851,8 +1829,9 @@ export function buildRoom(): RoomHandle {
   foreground.position.set(-1.3, -0.15, 1.5)
   scene.add(foreground)
 
-  const handTarget = new THREE.Vector3()
+  // The trail endpoints are fixed in foreground coordinates.
+  dreamObjects.setDestination(foreground.worldToLocal(new THREE.Vector3(8.5, 7.6, -20)))
   const musicShader = createMusicShader(scene)
 
-  return { scene, lampLight, sunLight: sun, posterWall, tagAnchors: { papers: papersAnchor, projects: projectsAnchor, music: musicAnchor }, setSpeakerPlaying, tick, setNight, dispose }
+  return { scene, lampLight, sunLight: sun, posterWall, sculpture: distantSculptures.group, setSpeakerPlaying, tick, setNight, dispose }
 }

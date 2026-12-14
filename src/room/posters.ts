@@ -39,7 +39,7 @@ function drawY2KSlimes(ctx: CanvasRenderingContext2D, w: number, h: number, t: n
   ctx.beginPath()
   ctx.ellipse(w / 2, h / 2, w * 0.49, h * 0.49, 0, 0, Math.PI * 2)
   ctx.clip()
-  const bands = ['#004C7B', '#006B98', '#008BAB', '#00A8B9', '#00C6C5', '#29DFCE', '#71F3D9', '#BBFFE8']
+  const bands = ['#0E2474', '#163DA9', '#174AD7', '#3066F0', '#5781F9', '#8DA9FF', '#ADCAFF', '#DEEAFF']
   for (let i = 0; i < bands.length; i++) px(ctx, 0, i * h / bands.length, w, h / bands.length + 1, bands[i])
 
   // Impossible horizon: its vanishing point slips independently of the architecture.
@@ -48,7 +48,7 @@ function drawY2KSlimes(ctx: CanvasRenderingContext2D, w: number, h: number, t: n
   for (let i = 0; i < 8; i++) {
     const size = 36 - i * 4
     const offset = Math.sin(t * 0.41 + i * 0.75) * (i + 1) * 0.8
-    ctx.strokeStyle = i % 3 === 0 ? '#36FFDB' : i % 3 === 1 ? '#D7FFF2' : '#00D9FF'
+    ctx.strokeStyle = i % 3 === 0 ? '#739AFF' : i % 3 === 1 ? '#F3F7FF' : '#9DB7FF'
     ctx.globalAlpha = 0.18 + i * 0.06
     ctx.lineWidth = i % 3 === 0 ? 1.5 : 1
     ctx.beginPath()
@@ -260,7 +260,7 @@ export function buildMikuPoster(): MikuPosterHandle {
   const group = new THREE.Group()
   const frame = new THREE.Group()
 
-  const pink = toonMat('#00BEB9')
+  const pink = toonMat('#184ED3')
   const white = toonMat('#F4FAF5')
   const t1 = 0.07
   const t2 = 0.04

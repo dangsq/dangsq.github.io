@@ -31,8 +31,14 @@ jobs:
       - name: Install & Build
         env:
           PAPERS_SYNC_STRICT: '1'
+          PAPERS_PRIOR_CACHE: ${{ runner.temp }}/publications-prior.json
         run: |
+          git fetch origin main
+          if git cat-file -e origin/main:publications.json 2>/dev/null; then
+            git show origin/main:publications.json > "$PAPERS_PRIOR_CACHE"
+          fi
           npm ci
+          node --test scripts/tests/*.test.mjs
           npm run build # prebuild 会自动拉取 DBLP + Semantic Scholar 论文数据
 
       - name: Deploy artifacts to main
@@ -45,6 +51,8 @@ jobs:
           # 清旧产物（保留 workflow 文件、.nojekyll、CNAME）
           find . -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.github' ! -name '.nojekyll' ! -name 'CNAME' -exec rm -rf {} +
           cp -r ../dist/* .
+          # Persist structured data with the exact same successful deployment.
+          cp ../src/data/publications.json ./publications.json
           mkdir -p .github/workflows
           cp ../.github/workflows/deploy.yml .github/workflows/deploy.yml
           git add -A

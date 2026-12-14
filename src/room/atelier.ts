@@ -10,12 +10,12 @@ export function createAnomalousMaterial(baseHex: string) {
   const facing = normalWorld.dot(vec3(-0.34, 0.79, 0.51)).add(1).mul(0.5)
   const p = positionLocal
   const flow = positionWorld.y.mul(1.5).add(positionWorld.x.mul(0.6)).sub(dreamTime.mul(0.3)).sin()
-  const shade = mix(color('#20B9DA'), color(baseHex), smoothstep(float(0.1), float(0.8), facing))
+  const shade = mix(color('#234CC7'), color(baseHex), smoothstep(float(0.1), float(0.8), facing))
   const gx = smoothstep(float(0.9), float(0.99), p.x.mul(8).add(dreamTime.mul(0.04)).fract())
   const gy = smoothstep(float(0.9), float(0.99), p.y.add(p.z).mul(8).fract())
   const reveal = smoothstep(float(0.32), float(0.88), flow)
-  const surface = mix(shade, color('#B7F8F0'), reveal.mul(0.32))
-  material.colorNode = mix(surface, color('#006DC6'), gx.max(gy).mul(reveal).mul(0.55))
+  const surface = mix(shade, color('#C3D7FF'), reveal.mul(0.32))
+  material.colorNode = mix(surface, color('#134ED3'), gx.max(gy).mul(reveal).mul(0.55))
   return material
 }
 
@@ -101,9 +101,9 @@ export function createFoldedSpace() {
   const direction = positionLocal.normalize()
   // Low-frequency volumetric drift gives all camera angles the same quiet depth.
   const drift = vec3(time.mul(0.018), time.mul(-0.011), time.mul(0.014))
-  const haze = mx_fractal_noise_float(direction.mul(1.7).add(drift), 3, 2, 0.5)
-  const depth = smoothstep(float(-0.4), float(0.55), haze.add(direction.y.mul(0.24)))
-  const base = mix(color('#59CADA'), color('#F0FFFC'), depth)
+  const haze = mx_fractal_noise_float(direction.mul(1.8).add(drift), 5, 2, 0.49)
+  const depth = smoothstep(float(-0.6), float(0.48), haze.sub(direction.y.mul(0.38)))
+  const base = mix(color('#78acee'), color('#F5FCFF'), depth)
   const glint = direction.x.mul(0.65).add(direction.y.mul(0.8))
     .add(haze.mul(0.38)).add(time.mul(0.055).sin().mul(0.12))
   const veil = smoothstep(float(0.12), float(0.42), glint)
