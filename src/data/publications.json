@@ -1,6 +1,6 @@
 {
-  "fetchedAt": "2026-12-13T08:40:27.828Z",
-  "lastAttemptAt": "2026-12-13T08:40:27.828Z",
+  "fetchedAt": "2026-12-20T06:30:32.328Z",
+  "lastAttemptAt": "2026-12-20T06:30:32.328Z",
   "lastFullSyncAt": "2026-09-01T16:14:21.041Z",
   "sources": [
     "Semantic Scholar"
@@ -14,17 +14,19 @@
     },
     "Semantic Scholar": {
       "status": "ok",
-      "lastSuccessAt": "2026-12-13T08:40:27.828Z"
+      "lastSuccessAt": "2026-12-20T06:30:32.328Z"
     }
   },
-  "reviewedAt": "2026-12-13",
+  "reviewedAt": "2026-12-20",
   "reviewSources": [
     "https://arxiv.org/abs/2608.25773",
     "https://arxiv.org/abs/2609.30733",
     "https://arxiv.org/abs/2611.07377",
     "https://yifanqian.com/publication/wang-funding-2025/",
     "https://arxiv.org/abs/2611.41312",
-    "https://arxiv.org/abs/2611.15107"
+    "https://arxiv.org/abs/2611.15107",
+    "https://doi.org/10.1145/3857926",
+    "https://idvxlab.com/papers/2026NeurIPS_DUMoE_Qian.pdf"
   ],
   "papers": [
     {
@@ -36,9 +38,9 @@
         "Xingyu Lan",
         "Nan Cao"
       ],
-      "venue": "arXiv.org",
-      "year": 2026,
-      "stamp": "arXiv 2026",
+      "venue": "ICLR",
+      "year": 2027,
+      "stamp": "ICLR 2027",
       "url": "https://arxiv.org/abs/2609.30733",
       "abstract": "Text-to-image generation has advanced in controlling what, where, and how objects appear, yet how visual attention is distributed among objects remains largely unexplored. In this paper, we introduce Target Saliency Boosting, a new task aimed at boosting the visual saliency of a specific object during text-to-image generation without requiring any visual priors. Our key insight is that visual saliency is inherently relative: boosting the saliency of a target object also depends on the global saliency distribution across all objects in the scene. Based on this insight, we propose GazeME, a lightweight framework that uses saliency-marked prompts, inserting learnable marker tokens around object descriptions to indicate which objects to visually emphasize or suppress. To learn these markers, we construct a saliency-semantics dataset that associates objects in image--prompt pairs with object-level saliency scores, and propose Saliency Prior Marker Activation (SPMA), a saliency-aware stochastic marker activation strategy that exploits relative saliency relationships for robust training. During inference, GazeME automatically inserts appropriate markers into the prompt, thereby directly enhancing the visual saliency of the target object. Extensive experiments demonstrate that GazeME effectively boosts target saliency while preserving both semantic alignment and image quality.",
       "citationCount": 0
@@ -137,9 +139,9 @@
         "Jiaying Lei",
         "Nan Cao"
       ],
-      "venue": "",
+      "venue": "NeurIPS",
       "year": 2026,
-      "stamp": "arXiv 2026",
+      "stamp": "NeurIPS 2026",
       "abstract": "Understanding user preferences from noisy and temporally evolving social media behaviors is fundamentally challenging due to interest drift, where user preferences shift across time and exhibit both multi-scale temporal patterns and diverse co-existing interests. To address this, we propose DUMoE, a unified framework for drift-aware multimodal user representation learning. Our model consists of (i) a temporal dynamics-aware backbone that captures and integrates static profiles, short-term behavioral signals, and long-term dependencies into a coherent representation, and (ii) a sparse mixture-of-experts (MoE) interest adapter that disentangles multiple latent interests via expert specialization and adaptive routing. Each expert models a distinct interest subspace, while a gating network dynamically selects and aggregates a sparse subset of relevant experts for each user. To enable stable and effective optimization, we further introduce a three-stage training strategy that decouples backbone learning, expert specialization, and gating optimization. Extensive experiments on real-world social media datasets show that DUMoE consistently outperforms state-of-the-art methods on both user interest prediction and interaction prediction tasks.Code is available at https://github.com/idvxlab/DUMoE.",
       "citationCount": 0,
       "url": "https://arxiv.org/abs/2608.25773"
@@ -208,6 +210,22 @@
       "citationCount": 0
     },
     {
+      "title": "InterFlex: An Interactive Tool for Designing and 3D-Printing Wearable Flexible Supporting Materials",
+      "authors": [
+        "Chao Yuan",
+        "Shengqi Dang",
+        "Xuanzi Sun",
+        "Jiaxin Li",
+        "Nan Cao"
+      ],
+      "venue": "Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies",
+      "year": 2026,
+      "stamp": "IMWUT 2026",
+      "url": "https://doi.org/10.1145/3857926",
+      "abstract": "3D-printed stretchable structures are increasingly adopted across multiple application domains due to their high customizability, material efficiency, and rapid fabrication capabilities. In particular, these structures have attracted growing interest from wearable designers as personalized, body-conforming supporting materials. However, rapidly prototyping stretchable structures that simultaneously balance functional performance and individual customization remains challenging, largely due to structural complexity and a heavy reliance on trial-and-error design processes. To address these challenges, we present InterFlex, an interactive design system that unifies structural generation, real-time performance prediction, and digital fabrication within a single workflow to support efficient prototyping. Users can freely sketch contours to generate diverse structural patterns and control local structural properties. A data-driven predictive model provides real-time feedback on structural performance to accelerate design iteration, while automated G-code generation further streamlines fabrication. We validate the predictive model through quantitative experiments and evaluate the overall system through case studies and interviews. Results demonstrate that InterFlex promotes rapid design iteration, reduces prototyping effort, and lowers the barrier to designing customized stretchable wearable structures.",
+      "citationCount": 1
+    },
+    {
       "title": "EmotiCrafter: Text-to-Emotional-Image Generation Based on Valence-Arousal Model",
       "authors": [
         "Shengqi Dang",
@@ -221,7 +239,7 @@
       "year": 2025,
       "stamp": "ICCV 2025",
       "abstract": "Recent research shows that emotions can enhance users' cognition and influence information communication. While research on visual emotion analysis is extensive, limited work has been done on helping users generate emotionally rich image content. Existing work on emotional image generation relies on discrete emotion categories, making it challenging to capture complex and subtle emotional nuances accurately. Additionally, these methods struggle to control the specific content of generated images based on text prompts. In this paper, we introduce the task of continuous emotional image content generation (C-EICG) and present EmotiCrafter, a general emotional image generation model that generates images based on free text prompts and Valence-Arousal ($V-A$) values. It leverages a novel emotion-embedding mapping network to fuse $V-A$ values into textual features, enabling the capture of emotions in alignment with intended input prompts. A novel loss function is also proposed to enhance emotion expression. The experimental results show that our method effectively generates images representing specific emotions with the desired content and outperforms existing techniques.",
-      "citationCount": 36,
+      "citationCount": 37,
       "url": "https://doi.org/10.1109/ICCV51701.2025.01412"
     },
     {

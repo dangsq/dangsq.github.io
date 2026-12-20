@@ -1,5 +1,7 @@
 # Research figure attribution
 
+The homepage previews in `src/room/preview/` use cropped WebP thumbnails of the figures credited below. GazeME, InterFlex, EmoRama3D, MemCrafter, CineAssist and DUMoE use the corresponding main JPG. ChartBlender uses Figure 7 from `chartblender-extra.jpg`. The paper detail pages include the complete figures and source links.
+
 These are optimized display renditions of figures from the portfolio owner's co-authored research papers. The display renditions preserve figure contents, use a maximum 1600-pixel edge, and link to the original image or the relevant page of the PDF. Separate 200-pixel thumbnails avoid downloading full figures while browsing the index. They are used to describe those works, with a visible source/author credit beside each full figure. Copyright remains with the respective authors/rightsholders. Downloaded 2026-12-13; their presence here does not imply a general license for reuse.
 
 | Local asset | Original figure URL | Credit |
@@ -46,3 +48,12 @@ Figure numbers and descriptions above were checked against the linked paper vers
 | bring-clipart-to-life-extra.jpg | https://openaccess.thecvf.com/content/ICCV2023/papers/Zhao_Bring_Clipart_to_Life_ICCV_2023_paper.pdf#page=4 | 图 3 / Fig. 3 · 从剪贴画到照片的属性迁移 / Facial attribute transfer from clipart | Zhao et al. · Open Peeps |
 
 DUMoE, DOCG-AS, and MV-Crafter figures are reproduced under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Figures from PDFs were extracted from the cited pages and resized for web display.
+
+## InterFlex
+
+Chao Yuan, Shengqi Dang, Xuanzi Sun, Jiaxin Li, and Nan Cao (2026). [InterFlex](https://doi.org/10.1145/3857926), IMWUT 10(4), Article 273. The figures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). On 2026-12-20 the original figures were extracted from the authors’ PDF and resized and compressed for web display.
+
+| Local asset | Source |
+| --- | --- |
+| interflex.jpg / interflex-thumb.jpg | [Figure 1, applications of stretchable structures](https://idvxlab.com/papers/2026IMWUT_InterFlex_Yuan.pdf#page=1) |
+| interflex-extra.jpg | [Figure 3, design interface](https://idvxlab.com/papers/2026IMWUT_InterFlex_Yuan.pdf#page=7) |

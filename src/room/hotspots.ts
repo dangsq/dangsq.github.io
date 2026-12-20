@@ -1,7 +1,7 @@
-export const sceneHotspots = [
-  { id: 'papers', label: '论文 Research' },
-  { id: 'projects', label: '作品集 Works' },
-  { id: 'music', label: '音乐 Music' },
-] as const
+export type SceneItem = 'papers' | 'projects' | 'music'
 
-export type SceneItem = typeof sceneHotspots[number]['id']
+export const sceneHotspots = new Map<string, SceneItem>([
+  ['book', 'papers'], ['bookend', 'papers'], ['papers', 'papers'], ['clock', 'papers'],
+  ['laptop', 'projects'], ['bear', 'projects'], ['handheld', 'projects'],
+  ['speaker', 'music'],
+])

@@ -31,10 +31,10 @@ export function Room() {
     document.title = [title, 'Shengqi Dang', '党圣奇'].filter(Boolean).join(' · ')
   }, [page])
 
-  const open = useCallback((destination: Page, ev?: MouseEvent) => {
+  const open = useCallback((destination: Page, ev?: MouseEvent, item?: string) => {
     if (ev?.metaKey || ev?.ctrlKey || ev?.shiftKey || ev?.altKey) return
     ev?.preventDefault()
-    history.pushState({ fromStudio: true }, '', '#' + destination)
+    history.pushState({ fromStudio: true }, '', '#' + destination + (item ? '/' + encodeURIComponent(item) : ''))
     setRoute(readRoute())
   }, [])
   const select = useCallback((id: string) => {
@@ -55,7 +55,7 @@ export function Room() {
     <>
       {(visited || !page) && <Studio active={!page} onOpen={open} />}
       {(page === 'about' || page === 'contact') && <Profile page={page} onClose={close} />}
-      <Suspense fallback={<div className="studio-pending" role="status"><img src="/favicon.svg?v=2" alt="加载中" /></div>}>
+      <Suspense fallback={<div className="studio-pending" role="status"><img src="/favicon.svg?v=5" alt="加载中" /></div>}>
         {page === 'works' && <Collection onClose={close} slug={slug} onSelect={select} />}
         {page === 'papers' && <Research onClose={close} slug={slug} onSelect={select} />}
       </Suspense>

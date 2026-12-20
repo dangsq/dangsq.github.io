@@ -25,7 +25,7 @@ export function Profile({ page, onClose }: { page: 'about' | 'contact'; onClose:
     onCancel={e => { e.preventDefault(); onClose() }}>
     <article>
       <header>
-        <img height="30" width="30" src="/favicon.svg?v=2" alt="" />
+        <img height="30" width="30" src="/favicon.svg?v=5" alt="" />
         <span>{about ? 'About me' : 'Contact'}</span>
         {about && <div role="group" aria-label="语言 Language">
           <button aria-pressed={!english} onClick={() => setEnglish(false)}>中文</button>

@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { buildRoom, type RoomHandle } from './scene'
-import type { SceneItem as Item } from './hotspots'
+import { sceneHotspots, type SceneItem as Item } from './hotspots'
 
 type Events = {
   onReady: () => void
@@ -98,18 +98,33 @@ export function createSceneView(mount: HTMLDivElement, events: Events) {
     events.onHover(item)
   }
 
+  // Use the whole row of objects as the boundary, including the books that
+  // lift on hover. Moving to a neighbour should never run into the preview.
+  function placePreview(y: number) {
+    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    let top = y, bottom = y
+    for (const target of targets) {
+      bounds.setFromObject(target).applyMatrix4(projection)
+      if (bounds.min.x > 1 || bounds.max.x < -1 || bounds.min.z > 1 || bounds.max.z < -1) continue
+      top = Math.min(top, (1 - bounds.max.y) / 2)
+      bottom = Math.max(bottom, (1 - bounds.min.y) / 2)
+    }
+    const above = top > 1 - bottom
+    const edge = above ? Math.min(y, Math.max(top, .4)) : Math.max(y, Math.min(bottom, .6))
+    studio.dataset.dock = above ? 'above' : 'below'
+    studio.style.setProperty('--desk-edge', edge * 100 + '%')
+  }
+
   function pointerMove(e: PointerEvent) {
     if (e.pointerType === 'touch' || pressed) return
     const hit = pick(e)
+    if (hit && hit.item !== 'music' && hit.item !== hover) placePreview(e.clientY / height)
     highlight(hit?.item ?? '')
-    if (hit) {
-      // Position the label above the object, so the response stays visible even
-      // when the pointer is near the bottom of the screen or book spine.
+    if (hit?.item === 'music') {
       projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       bounds.setFromObject(hit.object).applyMatrix4(projection)
       const top = (1 - bounds.max.y) * height / 2
-      const clearance = hit.item === 'papers' ? 46 + Math.min(height, width) * 0.025 : 48
-      const hintY = top > clearance ? top - clearance : Math.min(height - 45, (1 - bounds.min.y) * height / 2 + 12)
+      const hintY = top > 48 ? top - 48 : Math.min(height - 45, (1 - bounds.min.y) * height / 2 + 12)
       studio.style.setProperty('--hint-x', Math.min(Math.max(e.clientX, 90), width - 90) + 'px')
       studio.style.setProperty('--hint-y', hintY + 'px')
     }
@@ -172,10 +187,10 @@ export function createSceneView(mount: HTMLDivElement, events: Events) {
     room = buildRoom(() => { loaded = true; dirty = true })
     if (music) room.setSpeakerPlaying(music)
     room.scene.traverse(obj => {
-      const kind = obj.userData.kind
-      if (kind === 'book' || kind === 'papers' || kind === 'laptop' || kind === 'speaker') {
+      const item = sceneHotspots.get(obj.userData.kind)
+      if (item) {
         targets.push(obj)
-        items.set(obj, kind === 'speaker' ? 'music' : kind === 'laptop' ? 'projects' : 'papers')
+        items.set(obj, item)
       }
     })
     resize()

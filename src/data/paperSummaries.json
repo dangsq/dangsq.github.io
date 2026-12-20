@@ -78,5 +78,10 @@
     "en": "MemCrafter estimates brain-region responses to predict how memorable a video will be, then uses sensitivity-aware feedback to iteratively refine generation prompts. Experiments improve predicted memorability while retaining meaning and visual quality.",
     "zh": "MemCrafter 从估计的脑区响应构建视频可记忆性信号，再通过感知敏感性的反馈引导智能体迭代优化提示词，在保留语义与视觉质量的同时提升预测可记忆性。",
     "source": "https://arxiv.org/abs/2611.15107"
+  },
+  "interflexaninteractivetoolfordesigningand3dprintingwearableflexiblesupportingmaterials": {
+    "en": "Designers sketch a contour and adjust how much each part should stretch. InterFlex predicts stiffness and extensibility in real time and generates the G-code for 3D printing.",
+    "zh": "设计师画出轮廓后，可以分别调整不同区域的结构，让护膝等穿戴用品在需要活动的部位易于拉伸，在需要支撑的部位保持挺度。InterFlex 实时预测刚度和延展性，并生成 3D 打印指令。",
+    "source": "https://doi.org/10.1145/3857926"
   }
 }

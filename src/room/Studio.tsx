@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { StudioIntro } from './StudioIntro'
 import { createMusic } from './music'
 import type { Page } from './Room'
 import type { SceneView } from './sceneView'
-import { sceneHotspots } from './hotspots'
+import type { SceneItem } from './hotspots'
 
-type StudioProps = { active: boolean; onOpen: (to: Page, event?: MouseEvent) => void }
-function Arrow() {
-  return <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15" /></svg>
-}
+export type StudioProps = { active: boolean; onOpen: (to: Page, event?: MouseEvent, slug?: string) => void }
 
 export function Studio({ active, onOpen }: StudioProps) {
   const mount = useRef<HTMLDivElement>(null)
@@ -18,7 +16,7 @@ export function Studio({ active, onOpen }: StudioProps) {
   const playingRef = useRef(false)
   const [status, setStatus] = useState<'loading' | 'ready' | 'static'>('loading')
   const [hidden, setHidden] = useState(false)
-  const [hover, setHover] = useState('')
+  const [hover, setHover] = useState<SceneItem | ''>('')
   const toggleMusic = useCallback(async () => {
     if (playingRef.current) {
       playingRef.current = false
@@ -74,7 +72,6 @@ export function Studio({ active, onOpen }: StudioProps) {
     }
   }, [onOpen, toggleMusic])
 
-  const label = sceneHotspots.find(x => x.id === hover)
   const playing = sound === 'on'
   return <main className={'studio ' + status + (hidden ? ' immersive' : '')} data-active={active} aria-hidden={!active}>
     <picture className="studio-picture" aria-hidden="true">
@@ -87,7 +84,7 @@ export function Studio({ active, onOpen }: StudioProps) {
     <div className="studio-mist" />
     {!hidden && <>
       <header className="studio-top">
-        <div className="studio-brand"><img src="/favicon.svg?v=2" width="46" height="46" alt="" />党圣奇</div>
+        <div className="studio-brand"><img src="/favicon.svg?v=5" width="43" height="43" alt="" />党圣奇</div>
         <nav aria-label="个人信息">
           <a href="#about" onClick={e => onOpen('about', e)}>关于 <i>About</i></a>
           <a href="#contact" onClick={e => onOpen('contact', e)}>联系 <i>Contact</i></a>
@@ -108,15 +105,8 @@ export function Studio({ active, onOpen }: StudioProps) {
           </div>
         </nav>
       </header>
-      <section className="studio-intro">
-        <h1 lang="en">Shengqi <em>Dang</em></h1>
-        <p lang="en">PhD researcher <span>✦</span> Amateur artist</p>
-        <nav aria-label="作品与研究">
-          <a href="#works" onClick={e => onOpen('works', e)}><i>Works</i> 作品集 <Arrow /></a>
-          <a href="#papers" onClick={e => onOpen('papers', e)}><i>Research</i> 研究论文 <Arrow /></a>
-        </nav>
-      </section>
-      {label && <div className="studio-hint">{label.id === 'music' ? playing ? '暂停音乐' : '播放音乐' : label.label}</div>}
+      <StudioIntro active={active} onOpen={onOpen} hover={hover} />
+      {hover === 'music' && <div className="studio-hint">{playing ? '暂停音乐' : '播放音乐'}</div>}
     </>}
     <div className="studio-tools">
       {!hidden && status === 'ready' && <button onClick={() => view.current?.reset()} title="复位视角" aria-label="复位视角">

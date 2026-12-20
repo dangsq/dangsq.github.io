@@ -1,5 +1,36 @@
 [
   {
+    "match": "InterFlex:",
+    "slug": "interflex",
+    "name": "InterFlex",
+    "topic": "matter",
+    "subtitle": "From a sketch to a flexible, 3D-printed support.",
+    "subtitleZh": "从一张轮廓草图，设计出贴合身体的柔性支撑结构。",
+    "aliases": [
+      "wearable",
+      "3D printing",
+      "可穿戴",
+      "柔性材料",
+      "3D 打印"
+    ],
+    "pdf": "https://idvxlab.com/papers/2026IMWUT_InterFlex_Yuan.pdf",
+    "thumbnail": "./research/interflex-thumb.jpg",
+    "figures": [
+      {
+        "src": "./research/interflex.jpg",
+        "caption": "图 1 / Fig. 1 · 柔性结构的应用 / Applications of stretchable structures",
+        "credit": "Yuan et al. · CC BY 4.0",
+        "source": "https://idvxlab.com/papers/2026IMWUT_InterFlex_Yuan.pdf#page=1"
+      },
+      {
+        "src": "./research/interflex-extra.jpg",
+        "caption": "图 3 / Fig. 3 · 结构设计界面 / InterFlex design interface",
+        "credit": "Yuan et al. · CC BY 4.0",
+        "source": "https://idvxlab.com/papers/2026IMWUT_InterFlex_Yuan.pdf#page=7"
+      }
+    ]
+  },
+  {
     "match": "EmoRama3D",
     "slug": "emorama3d",
     "name": "EmoRama3D",
@@ -92,6 +123,71 @@
         "credit": "Dang et al.",
         "source": "https://arxiv.org/html/2609.30733v1#S4.F5",
         "original": "https://arxiv.org/html/2609.30733v1/figure/userstudy.png"
+      }
+    ]
+  },
+  {
+    "match": "Designing with Cinematic Language:",
+    "slug": "cineassist",
+    "name": "CineAssist",
+    "topic": "creation",
+    "subtitle": "From creative intent to cinematic language.",
+    "subtitleZh": "把叙事意图变成可以直接调整的镜头参数。",
+    "aliases": [
+      "cinema",
+      "video",
+      "filmmaking",
+      "电影",
+      "视频"
+    ],
+    "pdf": "https://arxiv.org/pdf/2611.07377",
+    "thumbnail": "./research/cineassist-thumb.jpg",
+    "figures": [
+      {
+        "src": "./research/cineassist.jpg",
+        "caption": "图 1 / Fig. 1 · CineAssist 创作流程 / The creation workflow",
+        "credit": "He et al.",
+        "source": "https://arxiv.org/html/2611.07377v1#S1.F1",
+        "original": "https://arxiv.org/html/2611.07377v1/Teaser.png"
+      },
+      {
+        "src": "./research/cineassist-extra.jpg",
+        "caption": "图 4 / Fig. 4 · 电影语言创作界面 / The cinematic authoring interface",
+        "credit": "He et al.",
+        "source": "https://arxiv.org/html/2611.07377v1#S4.F4",
+        "original": "https://arxiv.org/html/2611.07377v1/System.png"
+      }
+    ]
+  },
+  {
+    "match": "Drift-Aware Multimodal",
+    "slug": "dumoe",
+    "name": "DUMoE",
+    "topic": "information",
+    "subtitle": "Following interests as they change.",
+    "subtitleZh": "从长期偏好和近期行为中识别兴趣的变化。",
+    "aliases": [
+      "user modeling",
+      "mixture of experts",
+      "用户",
+      "兴趣"
+    ],
+    "pdf": "https://arxiv.org/pdf/2608.25773",
+    "thumbnail": "./research/dumoe-thumb.jpg",
+    "figures": [
+      {
+        "src": "./research/dumoe.jpg",
+        "caption": "图 1 / Fig. 1 · DUMoE 算法总览 / Algorithm overview",
+        "credit": "Qian et al.",
+        "source": "https://arxiv.org/html/2608.25773v1#S4.F1",
+        "original": "https://arxiv.org/html/2608.25773v1/26_neurips_pipeline.png"
+      },
+      {
+        "src": "./research/dumoe-extra.jpg",
+        "caption": "图 2 / Fig. 2 · 不同兴趣领域的数据分布 / Data distribution across interest domains",
+        "credit": "Qian et al.",
+        "source": "https://arxiv.org/html/2608.25773v1#S5.F2",
+        "original": "https://arxiv.org/html/2608.25773v1/fig/dataset_stats.png"
       }
     ]
   },
@@ -221,71 +317,6 @@
         "caption": "图 5 / Fig. 5 · 图文生成与影响力评分 / Generated content and influence scores",
         "credit": "Qian et al.",
         "source": "https://arxiv.org/pdf/2511.12516v1#page=7"
-      }
-    ]
-  },
-  {
-    "match": "Designing with Cinematic Language:",
-    "slug": "cineassist",
-    "name": "CineAssist",
-    "topic": "creation",
-    "subtitle": "From creative intent to cinematic language.",
-    "subtitleZh": "把叙事意图变成可以直接调整的镜头参数。",
-    "aliases": [
-      "cinema",
-      "video",
-      "filmmaking",
-      "电影",
-      "视频"
-    ],
-    "pdf": "https://arxiv.org/pdf/2611.07377",
-    "thumbnail": "./research/cineassist-thumb.jpg",
-    "figures": [
-      {
-        "src": "./research/cineassist.jpg",
-        "caption": "图 1 / Fig. 1 · CineAssist 创作流程 / The creation workflow",
-        "credit": "He et al.",
-        "source": "https://arxiv.org/html/2611.07377v1#S1.F1",
-        "original": "https://arxiv.org/html/2611.07377v1/Teaser.png"
-      },
-      {
-        "src": "./research/cineassist-extra.jpg",
-        "caption": "图 4 / Fig. 4 · 电影语言创作界面 / The cinematic authoring interface",
-        "credit": "He et al.",
-        "source": "https://arxiv.org/html/2611.07377v1#S4.F4",
-        "original": "https://arxiv.org/html/2611.07377v1/System.png"
-      }
-    ]
-  },
-  {
-    "match": "Drift-Aware Multimodal",
-    "slug": "dumoe",
-    "name": "DUMoE",
-    "topic": "information",
-    "subtitle": "Following interests as they change.",
-    "subtitleZh": "从长期偏好和近期行为中识别兴趣的变化。",
-    "aliases": [
-      "user modeling",
-      "mixture of experts",
-      "用户",
-      "兴趣"
-    ],
-    "pdf": "https://arxiv.org/pdf/2608.25773",
-    "thumbnail": "./research/dumoe-thumb.jpg",
-    "figures": [
-      {
-        "src": "./research/dumoe.jpg",
-        "caption": "图 1 / Fig. 1 · DUMoE 算法总览 / Algorithm overview",
-        "credit": "Qian et al.",
-        "source": "https://arxiv.org/html/2608.25773v1#S4.F1",
-        "original": "https://arxiv.org/html/2608.25773v1/26_neurips_pipeline.png"
-      },
-      {
-        "src": "./research/dumoe-extra.jpg",
-        "caption": "图 2 / Fig. 2 · 不同兴趣领域的数据分布 / Data distribution across interest domains",
-        "credit": "Qian et al.",
-        "source": "https://arxiv.org/html/2608.25773v1#S5.F2",
-        "original": "https://arxiv.org/html/2608.25773v1/fig/dataset_stats.png"
       }
     ]
   },
